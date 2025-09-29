@@ -15,6 +15,7 @@ import {
   GalleryVerticalEnd,
   LayoutDashboard,
   Map,
+  PackageSearch,
   PieChart,
   Settings,
   Settings2,
@@ -103,6 +104,21 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           {
             title: "Servicios",
             url: "services-for-clients"
+          }
+        ]
+      },
+      {
+        title: "Productos",
+        url: "#",
+        icon: PackageSearch,
+        items: [
+          {
+            title: "Categoria de productos",
+            url: "category-products"
+          },
+          {
+            title: "Productos",
+            url: "products"
           }
         ]
       },
