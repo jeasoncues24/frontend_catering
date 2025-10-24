@@ -31,8 +31,54 @@ export const getPackages = async (establishmentId?: string) => {
     throw new Error(`Error ${response.status}: ${response.statusText} - ${errorText}`);
   }
 
+  console.log(response)
+
   return await response.json();
 };
+
+export const getInformationPackage = async ( id: string ) => {
+  const endpoint = getEndpoint();
+  const token = getToken();
+
+  const url = new URL(`${endpoint}/package/detail/${id}`);
+
+  const response = await fetch(url.toString(), {
+    headers: {
+      'Authorization': `Bearer ${token}`,
+      'Content-Type': 'application/json'
+    }
+  });
+
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(`Error ${response.status}: ${response.statusText} - ${errorText}`);
+  }
+
+  return await response.json();
+}
+
+export const getInformationProformaPackage = async ( id: string ) => {
+  const endpoint = getEndpoint();
+  const token = getToken();
+
+  const url = new URL(`${endpoint}/package/detail-proforma/${id}`);
+  const response = await fetch(url.toString(), {
+    headers: {
+      'Authorization': `Bearer ${token}`,
+      'Content-Type': 'application/json'
+    }
+  });
+
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(`Error ${response.status}: ${response.statusText} - ${errorText}`);
+  }
+
+  return await response.json();
+
+}
 
 export const createPackage = async (data: any) => {
   const endpoint = getEndpoint();
@@ -48,3 +94,20 @@ export const createPackage = async (data: any) => {
   if (!response.ok) throw new Error(await response.text());
   return await response.json();
 };
+
+
+export const savePackageProforma = async ( data: any ) => {
+  const endpoint = getEndpoint();
+  const token = getToken();
+  const response = await fetchWithAuth(`${endpoint}/package/add-detail`, {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${token}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(data)
+  });
+  if (!response.ok) throw new Error(await response.text());
+  return await response.json();
+}
+

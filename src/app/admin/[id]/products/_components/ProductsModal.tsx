@@ -3,6 +3,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import { listCategoriesProductsActives } from "@/services/category-products/categoryProducts";
 import { SelectValue } from "@radix-ui/react-select";
 import { Upload, X } from "lucide-react";
@@ -29,7 +30,8 @@ export function CreateProductModal({ open, onClose, onCreate, companyId, establi
         color: "",
         isCompany: 0,
         label: "",
-        type: ""
+        type: "",
+        is_Company: 1
     });
     
     const [previewImage, setPreviewImage] = useState<string | null>(null)
@@ -52,7 +54,8 @@ export function CreateProductModal({ open, onClose, onCreate, companyId, establi
             color: "",
             isCompany: 0,
             label: "",
-            type: ""
+            type: "",
+            is_Company: 1
           });
           setErrors({});
           setCategories([]);
@@ -68,7 +71,12 @@ export function CreateProductModal({ open, onClose, onCreate, companyId, establi
         setForm({ ...form, [e.target.name]: e.target.value });
         setErrors({ ...errors, [e.target.name]: "" });
     };
-    
+
+    const handleSwitchChange = (name: string, value: number) => {
+        setForm({ ...form, [name]: value });
+        setErrors({ ...errors, [name]: "" });
+    };
+        
     const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0]
         if (file) {
@@ -123,6 +131,7 @@ export function CreateProductModal({ open, onClose, onCreate, companyId, establi
             formDataToSend.append('type', form.type);
             formDataToSend.append('color', form.color);
             formDataToSend.append('label', form.label);
+            formDataToSend.append('is_Company', String(Number(form.is_Company)))
             if (selectedFile) {
                 formDataToSend.append('image', selectedFile);
             }
@@ -234,6 +243,15 @@ export function CreateProductModal({ open, onClose, onCreate, companyId, establi
                             className={`w-full mt-2 text-base text-gray-900 bg-white border appearance-none focus:outline-none focus:ring-2 transition peer ${errors.type ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-200 focus:ring-blue-600 focus:border-blue-600'}`}
                         />
                         {errors.type && <p className="text-red-500 text-xs mt-1">{errors.type}</p>}
+                    </div>
+                    <div className="mt-6">
+                        <Label>¿El producto es de la empresa?</Label>
+                        <Switch
+                            checked={form.is_Company === 1}
+                            onCheckedChange={(checked) => handleSwitchChange("is_Company", checked ? 1 : 0)}
+                            className="data-[state=checked]:bg-green-500 mt-4"
+                        />
+
                     </div>
                     <div>
                         <div className="relative aspect-video w-full overflow-hidden rounded-lg border-2 border-dashed border-gray-300 hover:border-gray-400 transition-colors">

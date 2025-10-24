@@ -8,8 +8,10 @@ import {
   Calendar,
   CalendarCheck,
   ChartNoAxesCombined,
+  ChefHat,
   CircleUserRound,
   Command,
+  File,
   FileChartLine,
   Frame,
   GalleryVerticalEnd,
@@ -89,7 +91,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       },
       {
         title: "Ventas",
-        url: "sale",
+        url: "sales",
         icon: ShoppingCart
       },
       {
@@ -121,6 +123,30 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             url: "products"
           }
         ]
+      },
+      {
+        title: "Arma tu menú",
+        url: "menu",
+        icon: ChefHat,
+        // items: [
+        //   {
+        //     title: "Tipos de menú",
+        //     url: "type-menu"
+        //   },
+        //   {
+        //     title: "Estructura de menú",
+        //     url: "menu-structure"
+        //   },
+        //   {
+        //     title: "Componentes de menú",
+        //     url: "component-menu"
+        //   }
+        // ]
+      },
+      {
+        title: "Cotizaciones",
+        url: "proforma-quotes",
+        icon: File
       },
       {
         title: "Clientes",

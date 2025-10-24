@@ -2,7 +2,7 @@ import { getProducts } from "@/services/products/productService";
 import { useState, useEffect } from "react";
 
 export const useProducts = (
-    companyId: string,
+    companyId?: string,
     establishmentId?: string,
     refreshKey?: number
 ) => {

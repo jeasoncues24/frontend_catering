@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { CheckCircle, CheckCircle2, Circle, Download, MoreHorizontal, Plus, Search, Package, CirclePlus } from "lucide-react";
+import { CheckCircle, CheckCircle2, Circle, Download, MoreHorizontal, Plus, Search, Package, CirclePlus, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { customToast } from "@/components/ui/custom-toast";
 import Image from "next/image";
@@ -17,6 +17,13 @@ import { createServiceS, deleteServiceS, updateServiceS } from "@/services/servi
 import { CreateProductModal } from "./ProductsModal";
 import { useProducts } from "@/hooks/use-products";
 import { createProductService } from "@/services/products/productService";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Card, CardContent } from "@/components/ui/card";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useProvidersActives } from "@/hooks/use-providers";
+import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
 
 // Lista de colores de fondo para los badges
 const badgeColors = [
@@ -50,17 +57,58 @@ function formatFecha(fechaStr: string) {
     });
 }
 
+type Provider = {
+        id: string;
+        name: string;
+        email?: string;
+        phone?: string;
+        imageUrl?: string;
+        note?: string;
+};
+
 export default function ProductList({ companyId, establishmentId }: { companyId: string, establishmentId?: string }) {
 
     const [refreshKey, setRefreshKey] = useState(0);
     const { products, isLoading, error } = useProducts(companyId, establishmentId, refreshKey);
+    
+    const { providersActives } = useProvidersActives(establishmentId) as { providersActives: Provider[] };
     const [searchTerm, setSearchTerm] = useState("");
     const [currentPage, setCurrentPage] = useState(1);
     const [selectedService, setSelectedService] = useState<any>(null);
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
+    const [isProductSuppliersModal, setIsProductSuppliersModal] = useState(false);
     const [isEditModalOpen, setIsEditModalOpen] = useState(false)
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
     const [isSheetOpen, setIsSheetOpen] = useState(false);
+    const [searchQuery, setSearchQuery] = useState("")
+    const [selectedProviders, setSelectedProviders] = useState<Set<string>>(new Set([]))
+
+    const handleToggleProvider = (providerId: string) => {
+        setSelectedProviders((prev) => {
+        const newSet = new Set(prev)
+        if (newSet.has(providerId)) {
+            newSet.delete(providerId)
+        } else {
+            newSet.add(providerId)
+        }
+        return newSet
+        })
+    }
+
+    const handleSelectAll = () => {
+        if (selectedProviders.size === filteredProviders.length) {
+            setSelectedProviders(new Set())
+        } else {
+            setSelectedProviders(new Set(filteredProviders.map((p) => p.id)))
+        }
+    }
+
+    // Filtrar proveedores por búsqueda
+    const filteredProviders = providersActives.filter(
+        (provider) =>
+        provider.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        provider.email?.toLowerCase().includes(searchQuery.toLowerCase()) ||  provider.phone?.toLocaleLowerCase().includes(searchQuery.toLocaleLowerCase()),
+    )
 
     const filteredServices = products.filter((service: any) => service.name?.toLowerCase().includes(searchTerm.toLowerCase()));
 
@@ -102,8 +150,8 @@ export default function ProductList({ companyId, establishmentId }: { companyId:
                     <h1 className="text-2xl font-bold text-gray-900 mb-1">Productos</h1>
                 </div>
                 <div className="flex space-x-3">
-                <Button variant="outline" className="flex items-center space-x-2 h-12 px-6">
-                    <Download className="w-4 h-4" />
+                    <Button variant="outline" className="flex items-center space-x-2 h-12 px-6">
+                        <Download className="w-4 h-4" />
                         <span>Exportar</span>
                     </Button>
                     <Button className="flex items-center gap-2 bg-black text-white font-bold rounded-lg h-12 px-6 text-base transition-colors" onClick={() => setIsCreateModalOpen(true)}>
@@ -125,17 +173,17 @@ export default function ProductList({ companyId, establishmentId }: { companyId:
                             className="w-full h-12 pl-10 pr-10 py-2 rounded-lg bg-gray-100 text-gray-700 placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-600 border-0"
                         />
                         {searchTerm && (
-                        <button
-                            type="button"
-                            onClick={() => setSearchTerm('')}
-                            className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-700 hover:text-gray-900 focus:outline-none"
-                            tabIndex={-1}
-                        >
-                            <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                            <line x1="18" y1="6" x2="6" y2="18" />
-                            <line x1="6" y1="6" x2="18" y2="18" />
-                            </svg>
-                        </button>
+                            <button
+                                type="button"
+                                onClick={() => setSearchTerm('')}
+                                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-700 hover:text-gray-900 focus:outline-none"
+                                tabIndex={-1}
+                            >
+                                <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                                    <line x1="18" y1="6" x2="6" y2="18" />
+                                    <line x1="6" y1="6" x2="18" y2="18" />
+                                </svg>
+                            </button>
                         )}
                     </div>
                 </div>
@@ -144,7 +192,7 @@ export default function ProductList({ companyId, establishmentId }: { companyId:
                     <div className="p-0">
                         {isLoading ? (
                             <div className="space-y-4">
-                                {[1,2,3].map(i => (
+                                {[1, 2, 3].map(i => (
                                     <div key={i} className="flex items-center gap-4 p-4 bg-white rounded-xl border border-gray-100">
                                         <Skeleton className="w-12 h-12 rounded" />
                                         <div className="flex-1 space-y-2">
@@ -194,7 +242,8 @@ export default function ProductList({ companyId, establishmentId }: { companyId:
                                             <TableHead className="text-black font-semibold">Color</TableHead>
                                             <TableHead className="text-black font-semibold">Tipo</TableHead>
                                             <TableHead className="text-black font-semibold">Precio</TableHead>
-                                            <TableHead className="text-black font-semibold">Label</TableHead>
+                                            <TableHead className="text-black font-semibold">Etiqueta</TableHead>
+                                            <TableHead className="text-black font-semibold">¿Propio del catering?</TableHead>
                                             <TableHead className="text-black font-semibold">Categoria</TableHead>
                                             <TableHead className="text-black font-semibold">Estado</TableHead>
                                             <TableHead className="w-4"></TableHead>
@@ -210,7 +259,7 @@ export default function ProductList({ companyId, establishmentId }: { companyId:
                                                     <div className="flex items-center gap-2">
                                                         {service.image && (
                                                             <Image
-                                                                src={`${process.env.NEXT_PUBLIC_ROUTE_UPLOADS_DEV}${service.image}`}
+                                                                src={`${process.env.NEXT_PUBLIC_ROUTE_UPLOADS_DEV?.replace(/\/$/, '')}/${service.image?.replace(/^\//, '')}`}
                                                                 alt={service.name}
                                                                 width={40}
                                                                 height={40}
@@ -226,6 +275,17 @@ export default function ProductList({ companyId, establishmentId }: { companyId:
                                                 <TableCell>S/ {service.price.toFixed(2)}</TableCell>
                                                 <TableCell>{service.label}</TableCell>
                                                 <TableCell>
+                                                    {service.is_Company === 1 ? (
+                                                        <Badge className="bg-green-100 text-green-600 border-green-100 flex items-center gap-1">
+                                                            Si
+                                                        </Badge>
+                                                    ) : (
+                                                        <Badge className="bg-red-200 text-red-600 border-red-200 flex items-center gap-1">
+                                                            No
+                                                        </Badge>
+                                                    )}
+                                                </TableCell>
+                                                <TableCell>
                                                     <Badge className={getBadgeColor(service.category.name)}>
                                                         {service.category.name}
                                                     </Badge>
@@ -233,13 +293,13 @@ export default function ProductList({ companyId, establishmentId }: { companyId:
                                                 <TableCell className="px-4 py-4">
                                                     {service.status === 1 ? (
                                                         <Badge className="bg-green-100 text-green-600 border-green-100 flex items-center gap-1">
-                                                        <span className="w-2 h-2 rounded-full bg-green-600 inline-block"></span>
-                                                        Activo
+                                                            <span className="w-2 h-2 rounded-full bg-green-600 inline-block"></span>
+                                                            Activo
                                                         </Badge>
-                                                    )  : (
+                                                    ) : (
                                                         <Badge className="bg-red-200 text-red-600 border-red-200 flex items-center gap-1">
-                                                        <span className="w-2 h-2 rounded-full bg-red-500 inline-block"></span>
-                                                        Inactivo
+                                                            <span className="w-2 h-2 rounded-full bg-red-500 inline-block"></span>
+                                                            Inactivo
                                                         </Badge>
                                                     )}
                                                 </TableCell>
@@ -251,6 +311,18 @@ export default function ProductList({ companyId, establishmentId }: { companyId:
                                                             </Button>
                                                         </DropdownMenuTrigger>
                                                         <DropdownMenuContent align="end">
+                                                            {
+                                                                service.is_Company === 0 && (
+                                                                    <DropdownMenuItem
+                                                                        onClick={() => {
+                                                                            setSelectedService(service);
+                                                                            setIsProductSuppliersModal(true)
+                                                                        }}
+                                                                    >
+                                                                        Asignar producto a proveedores
+                                                                    </DropdownMenuItem>
+                                                                )
+                                                            }
                                                             <DropdownMenuItem
                                                                 onClick={() => {
                                                                     setSelectedService(service);
@@ -276,18 +348,18 @@ export default function ProductList({ companyId, establishmentId }: { companyId:
                                     <span className="text-sm text-gray-700">Página 1 de 10</span>
                                     <div className="flex space-x-2">
                                         <Button
-                                        className="h-12 px-6 rounded-lg border border-gray-200 bg-white text-gray-700 font-semibold transition-colors disabled:bg-gray-100 disabled:text-gray-400 disabled:border-gray-100"
-                                        onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-                                        disabled={currentPage === 1}
+                                            className="h-12 px-6 rounded-lg border border-gray-200 bg-white text-gray-700 font-semibold transition-colors disabled:bg-gray-100 disabled:text-gray-400 disabled:border-gray-100"
+                                            onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
+                                            disabled={currentPage === 1}
                                         >
-                                        Anterior
+                                            Anterior
                                         </Button>
                                         <Button
-                                        className="h-12 px-6 rounded-lg border border-gray-200 bg-white text-gray-500 font-semibold hover:bg-gray-200 transition-colors disabled:bg-gray-100 disabled:text-gray-400 disabled:border-gray-100"
-                                        onClick={() => setCurrentPage(currentPage + 1)}
-                                        disabled={currentPage === 1}
+                                            className="h-12 px-6 rounded-lg border border-gray-200 bg-white text-gray-500 font-semibold hover:bg-gray-200 transition-colors disabled:bg-gray-100 disabled:text-gray-400 disabled:border-gray-100"
+                                            onClick={() => setCurrentPage(currentPage + 1)}
+                                            disabled={currentPage === 1}
                                         >
-                                        Siguiente
+                                            Siguiente
                                         </Button>
                                     </div>
                                 </div>
@@ -390,6 +462,142 @@ export default function ProductList({ companyId, establishmentId }: { companyId:
                         )}
                     </SheetContent>
                 </Sheet>
+
+
+                {/* MODAL PARA SABER QUE PROVEEDORES TIENEN ESE PRODUCTO */}
+                <Dialog open={isProductSuppliersModal} onOpenChange={setIsProductSuppliersModal}>
+                    <DialogContent className="sm:max-w-2xl w-full">
+                        <DialogHeader>
+                        <DialogTitle className="flex items-center justify-between gap-4">
+                            <div className="flex flex-col">
+                                <span className="text-lg font-semibold">Asignación de proveedores</span>
+                            </div>
+                        </DialogTitle>
+                        <DialogDescription>
+                            Selecciona los proveedores que pueden suministrar este producto. Esto te ayudará a identificar rápidamente
+                            tus opciones de abastecimiento.
+                        </DialogDescription>
+                        </DialogHeader>
+
+                        <Separator className="my-4" />
+
+                        {/* Barra de búsqueda */}
+                        <div className="relative">
+                        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                        <Input
+                            placeholder="Buscar proveedor por nombre o contacto..."
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                            className="pl-9"
+                        />
+                        </div>
+
+                        <div className="min-h-[300px]">
+                        {error && (
+                            <div className="p-4 rounded-md bg-destructive/10 text-destructive text-sm">
+                            <strong>Error:</strong> {error}
+                            </div>
+                        )}
+
+                        {isLoading && (
+                            <div className="flex items-center justify-center py-12">
+                            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                            <span className="ml-3 text-sm text-muted-foreground">Cargando proveedores...</span>
+                            </div>
+                        )}
+
+                        {!error && !isLoading && providersActives.length === 0 && (
+                            <div className="flex flex-col items-center justify-center py-12 text-center">
+                            <p className="text-sm text-muted-foreground">No hay proveedores activos en esta sucursal.</p>
+                            <p className="text-xs text-muted-foreground mt-2">
+                                Agrega proveedores primero para poder asignarlos a productos.
+                            </p>
+                            </div>
+                        )}
+
+                        {!error && !isLoading && providersActives.length > 0 && (
+                            <>
+                            {/* Botón seleccionar todos */}
+                            <div className="flex items-center justify-between mb-3">
+                                {/* <Button variant="ghost" size="sm" onClick={handleSelectAll} className="text-xs">
+                                {selectedProviders.size === filteredProviders.length ? "Deseleccionar todos" : "Seleccionar todos"}
+                                </Button>
+                                <span className="text-xs text-muted-foreground">
+                                {filteredProviders.length} proveedor{filteredProviders.length !== 1 ? "es" : ""}
+                                </span> */}
+                            </div>
+
+                            <ScrollArea className="h-[320px] pr-4">
+                                {filteredProviders.length === 0 ? (
+                                <div className="py-8 text-center text-sm text-muted-foreground">
+                                    No se encontraron proveedores con "{searchQuery}"
+                                </div>
+                                ) : (
+                                <div className="grid grid-cols-1 gap-3">
+                                    {filteredProviders.map((provider) => {
+                                    const isSelected = selectedProviders.has(provider.id)
+                                    return (
+                                        <Card
+                                        key={provider.id}
+                                        className={`transition-all cursor-pointer hover:border-primary/50 ${
+                                            isSelected ? "border-primary bg-primary/5" : ""
+                                        }`}
+                                        onClick={() => handleToggleProvider(provider.id)}
+                                        >
+                                        <CardContent className="p-4">
+                                            <div className="flex items-start gap-4">
+                                            <Checkbox
+                                                checked={isSelected}
+                                                onCheckedChange={() => handleToggleProvider(provider.id)}
+                                                onClick={(e) => e.stopPropagation()}
+                                                className="mt-1"
+                                            />
+
+                                            <Avatar className="h-8 w-8 flex-shrink-0 bg-black">
+                                                {provider.imageUrl ? (
+                                                <AvatarImage src={provider.imageUrl || "/placeholder.svg"} alt={provider.name} />
+                                                ) : (
+                                                <AvatarFallback className="text-sm font-semibold">
+                                                    {provider.name.charAt(0).toUpperCase()}
+                                                </AvatarFallback>
+                                                )}
+                                            </Avatar>
+
+                                            <div className="flex-1 min-w-0">
+                                                <div className="font-medium text-sm">{provider.name}</div>
+                                                {provider.email && (
+                                                <div className="text-xs text-muted-foreground mt-1 flex items-center gap-2">
+                                                    <span className="truncate">{provider.email} | {provider.phone}</span>
+                                                </div>
+                                                )}
+                                                {provider.note && (
+                                                <div className="text-xs text-muted-foreground mt-1 line-clamp-2">{provider.note}</div>
+                                                )}
+                                            </div>
+                                            </div>
+                                        </CardContent>
+                                        </Card>
+                                    )
+                                    })}
+                                </div>
+                                )}
+                            </ScrollArea>
+                            </>
+                        )}
+                        </div>
+
+                        <DialogFooter className="mt-4 gap-2">
+                        <Button variant="outline" onClick={() => setIsProductSuppliersModal(false)}>
+                            Cancelar
+                        </Button>
+                        {/* <Button onClick={handleSave} disabled={isSaving || isLoading}> */}
+                        <Button>
+                            {/* {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} */}
+                            Guardar asignación
+                        </Button>
+                        </DialogFooter>
+                    </DialogContent>
+                </Dialog>
 
                 <CreateProductModal
                     open={isCreateModalOpen}

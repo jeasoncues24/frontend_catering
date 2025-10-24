@@ -24,6 +24,7 @@ import { useActiveTypeEvent } from "@/hooks/use-type-events"
 import { useLocalesActives } from "@/hooks/use-local-event"
 import { createPackage } from "@/services/packages/packageProvider"
 import { usePackage } from "@/hooks/use-package"
+import { useRouter } from "next/navigation"
 
 
 
@@ -38,6 +39,7 @@ export default function ListPackageEvents({ companyId, establishmentId }: { comp
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
   const [isEditModalOpen, setIsEditModalOpen] = useState(false)
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
+  const router = useRouter()
 
 
   const handleCreatePackageEvent = async (data: any) => {
@@ -67,6 +69,17 @@ export default function ListPackageEvents({ companyId, establishmentId }: { comp
       setRefreshKey(k => k + 1)
     } catch (err: any) {
       customToast.error({ title: "Error", description: err.message })
+    }
+  }
+
+  const detailPackage = async ( pack: any ) => {
+    try {
+      const idPack = pack.id;
+      let url = `/admin/${companyId}/settings/package-events/${idPack}`;
+      // http://localhost:3000/admin/85bc8fd1-c7bb-490a-af81-a880dccf5558/package-events/4a9323be-1376-48c7-83f0-4157867aec7e
+      router.replace(url)
+    } catch ( err: any ) {
+      customToast.error({ title: "Error", description: err.message });
     }
   }
 
@@ -168,6 +181,8 @@ export default function ListPackageEvents({ companyId, establishmentId }: { comp
                       <TableHead className="text-black font-semibold">Precio por persona</TableHead>
                       <TableHead className="text-black font-semibold">Cantidad de personas</TableHead>
                       <TableHead className="text-black font-semibold">Total del paquete</TableHead>
+                      <TableHead className="text-black font-semibold">Local</TableHead>
+                      <TableHead className="text-black font-semibold">Evento</TableHead>
                       <TableHead className="text-black font-semibold">¿Cuenta con regalo?</TableHead>
                       <TableHead className="text-black font-semibold">Estado</TableHead>
                       <TableHead className="w-4"></TableHead>
@@ -181,8 +196,10 @@ export default function ListPackageEvents({ companyId, establishmentId }: { comp
                         <TableCell className="font-medium text-gray-900">{pack.price_person}</TableCell>
                         <TableCell className="font-medium text-gray-900">{pack.quantity_person}</TableCell>
                         <TableCell className="font-medium text-gray-900">{pack.total_package}</TableCell>
+                        <TableCell className="font-medium text-gray-900">{pack.localEvent.name}</TableCell>
+                        <TableCell className="font-medium text-gray-900">{pack.event.name}</TableCell>
                         <TableCell >
-                          {pack.status === 1 ? (
+                          {pack.isGift === 1 ? (
                             <Badge className="bg-orange-100 text-orange-600 border-orange-100 flex items-center gap-1">
                               Si
                             </Badge>
@@ -214,7 +231,17 @@ export default function ListPackageEvents({ companyId, establishmentId }: { comp
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
-                              <DropdownMenuItem onClick={() => { setSelectedUser(pack); setIsEditModalOpen(true); }}>Revisar paquete</DropdownMenuItem>
+                              {
+                                pack.isDetail !== 1 && (
+                                  <DropdownMenuItem onClick={() => { detailPackage(pack); }}>Detallar paquete</DropdownMenuItem>
+                                )
+                              }
+
+                              {
+                                pack.isDetail === 1 && (
+                                  <DropdownMenuItem onClick={() => { detailPackage(pack); }}>Descargar proforma</DropdownMenuItem>
+                                )
+                              }
                               <DropdownMenuItem onClick={() => { setSelectedUser(pack); setIsEditModalOpen(true); }}>Editar</DropdownMenuItem>
                               <DropdownMenuItem className="text-red-600" onClick={() => { setSelectedUser(pack); setIsDeleteModalOpen(true); }}>Eliminar</DropdownMenuItem>
                             </DropdownMenuContent>

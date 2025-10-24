@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 
   export const useService = (
-      companyId: string,
+      companyId?: string,
       establishmentId?: string,
       refreshKey?: number
   ) => {

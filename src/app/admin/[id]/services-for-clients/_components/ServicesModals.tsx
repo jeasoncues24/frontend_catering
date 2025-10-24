@@ -9,8 +9,6 @@ import { Upload, X } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 
-
-
 interface ServiceProps {
     open: boolean;
     onClose: () => void;
@@ -331,7 +329,6 @@ export function EditServiceModal({ open, onClose, onEdit, service, companyId, es
     const validate = () => {
         const newErrors: { [key: string]: string } = {};
         if (!form.name.trim()) newErrors.name = "El nombre es obligatorio";
-        if (form.duration <= 0) newErrors.duration = "El tiempo debe ser mayor a 0";
         if (form.price <= 0) newErrors.price = "El precio debe ser mayor a 0";
         if (!form.category_id.trim()) newErrors.category_id = "La categoria es obligatoria"
         

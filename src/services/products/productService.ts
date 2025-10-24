@@ -32,6 +32,7 @@ export const getProducts = async ( establishment_id?: string ) => {
         throw new Error(`Error ${response.status}: ${response.statusText} - ${errorText}`);
     }
 
+
     return await response.json();
 }
 

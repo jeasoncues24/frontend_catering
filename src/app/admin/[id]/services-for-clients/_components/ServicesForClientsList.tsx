@@ -16,6 +16,7 @@ import { Switch } from "@/components/ui/switch";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useService } from "@/hooks/use-services";
 import { createServiceS, deleteServiceS, updateServiceS } from "@/services/services-for-clients/serviceForClients";
+import AmarrarProductsModal from "./AmarrarProductos";
 
 // Lista de colores de fondo para los badges
 const badgeColors = [
@@ -58,14 +59,46 @@ export default function ServicesForClientsList({ companyId, establishmentId }: {
     const [selectedService, setSelectedService] = useState<any>(null);
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
     const [isEditModalOpen, setIsEditModalOpen] = useState(false)
+    const [isAmarrarProductosModalOpen, setIsAmarrarProductosModalOpen] = useState(false)
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
     const [isSheetOpen, setIsSheetOpen] = useState(false);
 
     const filteredServices = services.filter((service: any) => service.name?.toLowerCase().includes(searchTerm.toLowerCase()));
 
+
+    const handleAmarrarProductos = async (data: { productId: string; serviceId: string; status: number }) => {
+        try {
+            const endpoint = process.env.NEXT_PUBLIC_ENDPOINT_API_DEV;
+            const response = await fetch(`${endpoint}/services/amarrar-productos`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data),
+            })
+
+            const result = await response.json()
+
+            if (result.success) {
+                customToast.success({
+                    title: "Servicio amarrado",
+                    description: "Se amarraron los productos correctamente al servicio."
+                })
+                setRefreshKey((prev) => prev + 1) 
+            } else {
+                customToast.error({
+                    title: "Ocurrio un error",
+                    description: "Vuelve a intentarlo por favor."
+                })
+            }
+        } catch (error) {
+            customToast.error({
+                title: "Ocurrio un error",
+                description: "Vuelve a intentarlo por favor."
+            })
+        }
+    }
+
     const handleCreateService = async (data: any) => {
         try {
-
             await createServiceS(data);
             customToast.success({ title: "Servicio creado", description: "El servicio fue creado correctamente." })
             setRefreshKey(k => k + 1)
@@ -255,6 +288,14 @@ export default function ServicesForClientsList({ companyId, establishmentId }: {
                                                             >
                                                                 Ver
                                                             </DropdownMenuItem>
+                                                            <DropdownMenuItem
+                                                                onClick={() => {
+                                                                    setSelectedService(service);
+                                                                    setIsAmarrarProductosModalOpen(true);
+                                                                }}
+                                                            >
+                                                                Amarrar productos
+                                                            </DropdownMenuItem>
                                                             <DropdownMenuItem onClick={() => {
                                                                 setSelectedService(service);
                                                                 setIsEditModalOpen(true);
@@ -394,6 +435,15 @@ export default function ServicesForClientsList({ companyId, establishmentId }: {
                     companyId={companyId}
                     establishmentId={establishmentId}
                 />
+
+                <AmarrarProductsModal 
+                    open={isAmarrarProductosModalOpen}
+                    onClose={() => setIsAmarrarProductosModalOpen(false)}
+                    onCreate={handleAmarrarProductos}
+                    service={selectedService}
+                    establishmentId={establishmentId!}
+                />
+                
 
                 <DeleteServiceModal
                     open={isDeleteModalOpen}

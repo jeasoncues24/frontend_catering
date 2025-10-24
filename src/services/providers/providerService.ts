@@ -33,6 +33,27 @@ export const getProviders = async (establishmentId?: string) => {
   return await response.json();
 };
 
+export const getProvidersActives = async (establishmentId?: string) => {
+  const endpoint = getEndpoint();
+  const token = getToken();
+
+  const url = new URL(`${endpoint}/provider/${establishmentId}/active`);
+
+  const response = await fetchWithAuth(url.toString(), {
+    headers: {
+      'Authorization': `Bearer ${token}`,
+      'Content-Type': 'application/json'
+    }
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(`Error ${response.status}: ${response.statusText} - ${errorText}`);
+  }
+
+  return await response.json();
+};
+
 
 export const createProvider = async (data: any) => {
   const endpoint = getEndpoint();
