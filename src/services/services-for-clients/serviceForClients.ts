@@ -18,6 +18,7 @@ export const getServices = async ( establishment_id?: string ) => {
     const token = getToken();
 
     const url = new URL(`${endpoint}/services/${establishment_id}`);
+    console.log(url)
 
     const response = await fetchWithAuth(url.toString(), {
         headers: {
@@ -31,6 +32,7 @@ export const getServices = async ( establishment_id?: string ) => {
         const errorText = await response.text();
         throw new Error(`Error ${response.status}: ${response.statusText} - ${errorText}`);
     }
+
 
     return await response.json();
 }

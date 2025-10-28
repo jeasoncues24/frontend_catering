@@ -34,6 +34,7 @@ import {
 import Image from "next/image"
 import { useActiveServices } from "@/hooks/use-services"
 import { useProducts } from "@/hooks/use-products"
+import { mergeById, upsertById } from "@/lib/groupById"
 
 interface PackageSelectionStepProps {
   establishmentId: string
@@ -130,7 +131,6 @@ export function OrganizationPackageStep({
   const [serviceSearch, setServiceSearch] = useState("")
   const [productSearch, setProductSearch] = useState("")
 
-  console.log(selectedPackageId);
 
   useEffect(() => {
     if (proformaPackage) {
@@ -145,7 +145,7 @@ export function OrganizationPackageStep({
           tags: "",
           isHighlighted: false,
         })) || []
-      setServices(initialServices)
+      setServices(mergeById(initialServices))
 
       const initialProducts =
         proformaPackage.packageForProduct?.map((item: any) => ({
@@ -158,20 +158,23 @@ export function OrganizationPackageStep({
           tags: "",
           isHighlighted: false,
         })) || []
-      setProducts(initialProducts)
+      setProducts(mergeById(initialProducts))
 
-      const initialGifts =
-        proformaPackage.packageServiceGift?.map((item: any) => ({
-          id: item.product.id,
-          name: item.product?.name || item.service?.name,
-          price: item.product?.price || item.service?.price || 0,
+      const initialGifts = (proformaPackage.packageServiceGift ?? []).map((item: any) => {
+        const isService = !!item.service
+        const base = isService ? item.service : item.product
+        return {
+          id: `${isService ? "srv" : "prd"}-${base?.id}`, 
+          name: base?.name ?? "",
+          price: base?.price ?? 0,
           quantity: 1,
-          isService: !!item.service,
+          isService,
           notes: "",
           tags: "",
           isHighlighted: false,
-        })) || []
-      setGifts(initialGifts)
+        } as EditableGift
+      })
+      setGifts(mergeById(initialGifts))
     }
   }, [proformaPackage])
   
@@ -222,7 +225,7 @@ export function OrganizationPackageStep({
       tags: "",
       isHighlighted: false,
     }
-    setServices((prev) => [...prev, newItem])
+    setServices(prev => upsertById(prev, newItem))
     setIsAddServiceOpen(false)
     setServiceSearch("")
   }
@@ -239,7 +242,7 @@ export function OrganizationPackageStep({
       tags: "",
       isHighlighted: false,
     }
-    setProducts((prev) => [...prev, newItem])
+    setProducts(prev => upsertById(prev, newItem))
     setIsAddProductOpen(false)
     setProductSearch("")
   }

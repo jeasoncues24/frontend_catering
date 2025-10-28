@@ -110,7 +110,7 @@ export default function NewQuotePage() {
       const response = await createQuote(quoteData)
 
       customToast.success({ title: "Cotización creada", description: "La cotización fue creada correctamente." })
-      router.push(`/admin/${companyId}/proforma-quotes/${response.data.id}`)
+      router.push(`/admin/${companyId}/proforma-quotes`)
     } catch (error: any) {
       customToast.error({ title: "Ocurrio un error", description: "Ocurrio un error al crear la cotizacion, vuelve a intentarlo." })
     } finally {

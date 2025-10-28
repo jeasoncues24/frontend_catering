@@ -5,74 +5,34 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { CirclePlus, Download, MoreHorizontal, Printer, Search, Send, X, ShoppingCart, Plus, Minus } from "lucide-react"
-import { useState } from "react"
+import { CirclePlus, Download, MoreHorizontal, Printer, Search, Send, X, ShoppingCart, Plus, Minus, FileText } from "lucide-react"
+import { useEffect, useState } from "react"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { useSales } from "@/hooks/use-sales"
+import { useParams, useRouter } from "next/navigation"
+import { useBranchStore } from "@/store/branchStore"
+import Cookies from "js-cookie"
+import { Skeleton } from "@/components/ui/skeleton"
 
-// Mock data
-const mockSales = [
-  {
-    id: "VTA-001",
-    client: "Sheyla Becerra",
-    date: "2025-01-15",
-    total: 15000,
-    status: "completada",
-    type: "boleta",
-    paid: 5000,
-    remaining: 10000,
-    items: 5,
-  },
-  {
-    id: "VTA-002",
-    client: "Juan García",
-    date: "2025-01-14",
-    total: 8500,
-    status: "pendiente",
-    type: "factura",
-    paid: 0,
-    remaining: 8500,
-    items: 3,
-  },
-  {
-    id: "VTA-003",
-    client: "María López",
-    date: "2025-01-13",
-    total: 12000,
-    status: "completada",
-    type: "boleta",
-    paid: 12000,
-    remaining: 0,
-    items: 4,
-  },
-]
-
-// Mock products by category
-const mockProducts = {
-  Todos: [
-    { id: 1, name: "Decoración local", category: "Servicios", price: 1000, image: "🎨" },
-    { id: 2, name: "Catering completo", category: "Servicios", price: 2000, image: "🍽️" },
-    { id: 3, name: "Fotografía profesional", category: "Servicios", price: 1500, image: "📸" },
-    { id: 4, name: "Ramos de flores", category: "Productos", price: 300, image: "🌹" },
-    { id: 5, name: "Velas aromáticas", category: "Productos", price: 150, image: "🕯️" },
-    { id: 6, name: "Música en vivo", category: "Servicios", price: 2500, image: "🎵" },
-    { id: 7, name: "Pastel personalizado", category: "Productos", price: 800, image: "🎂" },
-    { id: 8, name: "Iluminación LED", category: "Servicios", price: 1200, image: "💡" },
-  ],
-  Servicios: [
-    { id: 1, name: "Decoración local", category: "Servicios", price: 1000, image: "🎨" },
-    { id: 2, name: "Catering completo", category: "Servicios", price: 2000, image: "🍽️" },
-    { id: 3, name: "Fotografía profesional", category: "Servicios", price: 1500, image: "📸" },
-    { id: 6, name: "Música en vivo", category: "Servicios", price: 2500, image: "🎵" },
-    { id: 8, name: "Iluminación LED", category: "Servicios", price: 1200, image: "💡" },
-  ],
-  Productos: [
-    { id: 4, name: "Ramos de flores", category: "Productos", price: 300, image: "🌹" },
-    { id: 5, name: "Velas aromáticas", category: "Productos", price: 150, image: "🕯️" },
-    { id: 7, name: "Pastel personalizado", category: "Productos", price: 800, image: "🎂" },
-  ],
-}
 
 export default function SalesPage() {
+  const params = useParams()
+  const router = useRouter()
+  const companyId = params.id as string
+  const [establishmentId, setEstablishmentId] = useState<string | undefined>(undefined);
+  const { selectedBranch } = useBranchStore();
+
+  useEffect(() => {
+
+    const user = Cookies.get('user');
+    if ( user ) {
+        if ( selectedBranch ) {
+            setEstablishmentId(selectedBranch)
+        }
+    }
+
+  }, [selectedBranch]);
+
   const [searchTerm, setSearchTerm] = useState("")
   const [selectedSale, setSelectedSale] = useState<any>(null)
   const [showPaymentModal, setShowPaymentModal] = useState(false)
@@ -81,10 +41,12 @@ export default function SalesPage() {
   const [selectedCategory, setSelectedCategory] = useState("Todos")
   const [cartItems, setCartItems] = useState<any[]>([])
   const [searchItems, setSearchItems] = useState("")
+  const [refreshKey, setRefreshKey] = useState(0)
+  const { sales, isLoading, error } = useSales(establishmentId!, refreshKey);
 
-  const filteredSales = mockSales.filter(
+  const filteredSales = sales.filter(
     (sale) =>
-      sale.client.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      // sale.client.toLowerCase().includes(searchTerm.toLowerCase()) ||
       sale.id.toLowerCase().includes(searchTerm.toLowerCase()),
   )
 
@@ -123,9 +85,9 @@ export default function SalesPage() {
   }
 
   const cartTotal = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0)
-  const filteredProducts = mockProducts[selectedCategory as keyof typeof mockProducts].filter((p) =>
-    p.name.toLowerCase().includes(searchItems.toLowerCase()),
-  )
+  // const filteredProducts = mockProducts[selectedCategory as keyof typeof mockProducts].filter((p) =>
+  //   p.name.toLowerCase().includes(searchItems.toLowerCase()),
+  // )
 
   return (
     <>
@@ -170,99 +132,140 @@ export default function SalesPage() {
             </div>
 
             <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="text-black font-semibold">ID Venta</TableHead>
-                    <TableHead className="text-black font-semibold">Cliente</TableHead>
-                    <TableHead className="text-black font-semibold">Fecha</TableHead>
-                    <TableHead className="text-black font-semibold">Total</TableHead>
-                    <TableHead className="text-black font-semibold">Pagado</TableHead>
-                    <TableHead className="text-black font-semibold">Pendiente</TableHead>
-                    <TableHead className="text-black font-semibold">Tipo</TableHead>
-                    <TableHead className="text-black font-semibold">Estado</TableHead>
-                    <TableHead className="text-black font-semibold">Acciones</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {filteredSales.map((sale) => (
-                    <TableRow key={sale.id} className="bg-gray-50 rounded-xl shadow-sm my-2">
-                      <TableCell className="px-4 py-4 font-semibold text-gray-900">{sale.id}</TableCell>
-                      <TableCell className="px-4 py-4 text-gray-700">{sale.client}</TableCell>
-                      <TableCell className="px-4 py-4 text-gray-700">{sale.date}</TableCell>
-                      <TableCell className="px-4 py-4 font-semibold text-gray-900">
-                        S/ {sale.total.toLocaleString()}
-                      </TableCell>
-                      <TableCell className="px-4 py-4 text-green-600 font-semibold">
-                        S/ {sale.paid.toLocaleString()}
-                      </TableCell>
-                      <TableCell className="px-4 py-4 text-orange-600 font-semibold">
-                        S/ {sale.remaining.toLocaleString()}
-                      </TableCell>
-                      <TableCell className="px-4 py-4">
-                        <Badge
-                          className={
-                            sale.type === "boleta" ? "bg-blue-100 text-blue-600" : "bg-purple-100 text-purple-600"
-                          }
-                        >
-                          {sale.type === "boleta" ? "Boleta" : "Factura"}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="px-4 py-4">
-                        <Badge className={getStatusColor(sale.status)}>
-                          {sale.status.charAt(0).toUpperCase() + sale.status.slice(1)}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="sm">
-                              <MoreHorizontal className="w-4 h-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem onClick={() => setSelectedSale(sale)}>Ver detalles</DropdownMenuItem>
-                            <DropdownMenuItem
-                              onClick={() => {
-                                setSelectedSale(sale)
-                                setShowPaymentModal(true)
-                              }}
-                            >
-                              Registrar pago
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              onClick={() => {
-                                setSelectedSale(sale)
-                                setShowScheduleModal(true)
-                              }}
-                            >
-                              Cronograma de pagos
-                            </DropdownMenuItem>
-                            <DropdownMenuItem>
-                              <Printer className="w-4 h-4 mr-2" />
-                              Imprimir
-                            </DropdownMenuItem>
-                            <DropdownMenuItem>
-                              <Send className="w-4 h-4 mr-2" />
-                              Enviar por WhatsApp
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              onClick={() => {
-                                setSelectedSale(sale)
-                                setShowAddItemsModal(true)
-                                setCartItems([])
-                              }}
-                            >
-                              Agregar items
-                            </DropdownMenuItem>
-                            <DropdownMenuItem className="text-red-600">Cancelar venta</DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+             
+                  {isLoading ? (
+                    <div className="space-y-4">
+                      {[1, 2, 3].map((i) => (
+                        <Card key={i}>
+                          <CardContent className="p-6">
+                            <div className="space-y-3">
+                              <Skeleton className="h-5 w-1/3" />
+                              <Skeleton className="h-4 w-1/2" />
+                              <Skeleton className="h-4 w-2/3" />
+                            </div>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  ) : filteredSales.length === 0 ? (
+                    <Card>
+                      <CardContent className="flex flex-col items-center justify-center py-16">
+                        <FileText className="h-12 w-12 text-muted-foreground mb-4" />
+                        <h3 className="text-lg font-semibold mb-2">No hay ventas</h3>
+                        <p className="text-sm text-muted-foreground mb-4">
+                          {searchTerm
+                            ? "No se encontraron ventas con ese criterio"
+                            : "Comienza creando tu primera venta"}
+                        </p>
+                        {!searchTerm && (
+                          <Button>
+                            <Plus className="mr-2 h-4 w-4" />
+                            Crear venta
+                          </Button>
+                        )}
+                      </CardContent>
+                    </Card>
+                  ) : (
+                    <Table>
+                          <TableHeader>
+                            <TableRow>
+                              <TableHead className="text-black font-semibold">ID Venta</TableHead>
+                              <TableHead className="text-black font-semibold">Cliente</TableHead>
+                              <TableHead className="text-black font-semibold">Fecha</TableHead>
+                              <TableHead className="text-black font-semibold">Total</TableHead>
+                              <TableHead className="text-black font-semibold">Pagado</TableHead>
+                              <TableHead className="text-black font-semibold">Pendiente</TableHead>
+                              <TableHead className="text-black font-semibold">Tipo</TableHead>
+                              <TableHead className="text-black font-semibold">Estado</TableHead>
+                              <TableHead className="text-black font-semibold">Acciones</TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            <div className="space-y-3">
+                              {filteredSales.map((sale) => (
+                                <TableRow key={sale.id} className="bg-gray-50 rounded-xl shadow-sm my-2">
+                                  <TableCell className="px-4 py-4 font-semibold text-gray-900">{sale.id}</TableCell>
+                                  <TableCell className="px-4 py-4 text-gray-700">
+                                    {/* {sale.client} */}
+                                  </TableCell>
+                                  <TableCell className="px-4 py-4 text-gray-700">
+                                    {/* {sale.date} */}
+                                  </TableCell>
+                                  <TableCell className="px-4 py-4 font-semibold text-gray-900">
+                                    S/ {sale.total.toLocaleString()}
+                                  </TableCell>
+                                  <TableCell className="px-4 py-4 text-green-600 font-semibold">
+                                    {/* S/ {sale.paid.toLocaleString()} */}
+                                  </TableCell>
+                                  <TableCell className="px-4 py-4 text-orange-600 font-semibold">
+                                    {/* S/ {sale.remaining.toLocaleString()} */}
+                                  </TableCell>
+                                  <TableCell className="px-4 py-4">
+                                    {/* <Badge
+                                      className={
+                                        sale.type === "boleta" ? "bg-blue-100 text-blue-600" : "bg-purple-100 text-purple-600"
+                                      }
+                                    >
+                                      {sale.type === "boleta" ? "Boleta" : "Factura"}
+                                    </Badge> */}
+                                  </TableCell>
+                                  <TableCell className="px-4 py-4">
+                                    {/* <Badge className={getStatusColor(sale.status)}>
+                                      {sale.status.charAt(0).toUpperCase() + sale.status.slice(1)}
+                                    </Badge> */}
+                                  </TableCell>
+                                  <TableCell>
+                                    <DropdownMenu>
+                                      <DropdownMenuTrigger asChild>
+                                        <Button variant="ghost" size="sm">
+                                          <MoreHorizontal className="w-4 h-4" />
+                                        </Button>
+                                      </DropdownMenuTrigger>
+                                      <DropdownMenuContent align="end">
+                                        <DropdownMenuItem onClick={() => setSelectedSale(sale)}>Ver detalles</DropdownMenuItem>
+                                        <DropdownMenuItem
+                                          onClick={() => {
+                                            setSelectedSale(sale)
+                                            setShowPaymentModal(true)
+                                          }}
+                                        >
+                                          Registrar pago
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem
+                                          onClick={() => {
+                                            setSelectedSale(sale)
+                                            setShowScheduleModal(true)
+                                          }}
+                                        >
+                                          Cronograma de pagos
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem>
+                                          <Printer className="w-4 h-4 mr-2" />
+                                          Imprimir
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem>
+                                          <Send className="w-4 h-4 mr-2" />
+                                          Enviar por WhatsApp
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem
+                                          onClick={() => {
+                                            setSelectedSale(sale)
+                                            setShowAddItemsModal(true)
+                                            setCartItems([])
+                                          }}
+                                        >
+                                          Agregar items
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem className="text-red-600">Cancelar venta</DropdownMenuItem>
+                                      </DropdownMenuContent>
+                                    </DropdownMenu>
+                                  </TableCell>
+                                </TableRow>
+                              ))}
+                            </div>
+                      </TableBody>
+                    </Table>
+                  )}
             </div>
           </TabsContent>
 
@@ -375,7 +378,7 @@ export default function SalesPage() {
                   </div>
 
                   {/* Categories */}
-                  <div className="px-4 py-3 border-b flex gap-2 overflow-x-auto">
+                  {/* <div className="px-4 py-3 border-b flex gap-2 overflow-x-auto">
                     {Object.keys(mockProducts).map((category) => (
                       <button
                         key={category}
@@ -389,11 +392,11 @@ export default function SalesPage() {
                         {category}
                       </button>
                     ))}
-                  </div>
+                  </div> */}
 
                   {/* Products Grid */}
                   <div className="flex-1 overflow-y-auto p-4">
-                    <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                    {/* <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                       {filteredProducts.map((product) => (
                         <div
                           key={product.id}
@@ -414,7 +417,7 @@ export default function SalesPage() {
                           </div>
                         </div>
                       ))}
-                    </div>
+                    </div> */}
                   </div>
                 </div>
 

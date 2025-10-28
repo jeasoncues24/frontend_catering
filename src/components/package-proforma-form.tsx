@@ -93,7 +93,7 @@ export function PackageProformaForm({
     products: [],
     includesGift: packages?.isGift === 1,
     gift: [],
-    maxBudget: packages?.max_budget || 10000, // Add max budget (default 10000)
+    maxBudget: packages?.max_budget || 10000, 
   })
 
   const [isSaving, setIsSaving] = useState(false)
@@ -122,10 +122,10 @@ export function PackageProformaForm({
   const budgetExceeded = remainingBudget < 0
 
   const handleSave = async () => {
-    // setIsSaving(true)
+    setIsSaving(true)
     await savePackageProforma(packageData)
-    // setIsSaving(false)
-    // setShowPreview(true)
+    setIsSaving(false)
+    setShowPreview(true)
   }
 
   const isFormValid =

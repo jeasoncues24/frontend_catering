@@ -63,7 +63,7 @@ export function ServiceSelector({
   const [searchQuery, setSearchQuery] = useState("")
   const [tempSelected, setTempSelected] = useState<ServiceWithQuantity[]>(selected)
 
-  const SERVICES = availableServices.length > 0 ? availableServices : SERVICES_MOCK
+  const SERVICES = availableServices.length > 0 ? availableServices : []
 
   const filteredServices = SERVICES.filter((service) => {
     const serviceName = getDisplayValue(service.name).toLowerCase()

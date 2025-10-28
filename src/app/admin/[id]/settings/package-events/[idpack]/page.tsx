@@ -48,7 +48,6 @@ export default function DetailPackagePage() {
   const { informationPackage, loading: loadingInformationPackage } =
     useInformationPackage(ready ? idpack : "", refreshKey)
 
-    console.log({informationPackage})
 
   if (!ready) {
     return (

@@ -137,12 +137,12 @@ export const convertQuoteToSale = async (quoteId: string) => {
   return await response.json()
 }
 
-export const updateQuoteStatus = async (quoteId: string, status: string) => {
+export const updateQuoteStatus = async (quoteId: string, status: number) => {
   const endpoint = getEndpoint()
   const token = getToken()
 
-  const response = await fetchWithAuth(`${endpoint}/quotes/${quoteId}/status`, {
-    method: "PATCH",
+  const response = await fetchWithAuth(`${endpoint}/cotizacion/${quoteId}/status`, {
+    method: "PUT",
     headers: {
       Authorization: `Bearer ${token}`,
       "Content-Type": "application/json",

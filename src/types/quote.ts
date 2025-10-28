@@ -26,14 +26,10 @@ export interface Quote {
 }
 
 export type QuoteStatus =
-  | "draft"           // Borrador inicial
-  | "sent"            // Enviada al cliente
-  | "viewed"          // Cliente la ha visto
-  | "negotiating"     // En negociación
-  | "accepted"        // Aceptada por cliente
-  | "rejected"        // Rechazada
-  | "expired"         // Expirada
-  | "converted"       // Convertida a venta
+  | 1        // Borrador inicial
+  | 2           // Enviada al cliente
+  | 3        // Aceptada por cliente
+  | 4      // Convertida a venta
 
 export interface QuoteCustomizations {
   selectedLocation?: any
@@ -104,13 +100,9 @@ export const EVENT_TYPES = [
   { value: "otro", label: "Otro" },
 ]
 
-export const QUOTE_STATUS_LABELS: Record<QuoteStatus, { label: string; color: string }> = {
-  draft: { label: "Borrador", color: "bg-gray-500" },
-  sent: { label: "Enviada", color: "bg-blue-500" },
-  viewed: { label: "Vista", color: "bg-cyan-500" },
-  negotiating: { label: "Negociando", color: "bg-yellow-500" },
-  accepted: { label: "Aceptada", color: "bg-green-500" },
-  rejected: { label: "Rechazada", color: "bg-red-500" },
-  expired: { label: "Expirada", color: "bg-gray-400" },
-  converted: { label: "Convertida", color: "bg-purple-500" },
+export const QUOTE_STATUS_LABELS: Record<QuoteStatus, { id: number, label: string; color: string }> = {
+  1: { id: 1, label: "Borrador", color: "bg-gray-500" },
+  2: { id: 2, label: "Enviada/Negociacion", color: "bg-blue-500" },
+  3: { id: 3, label: "Aceptada", color: "bg-green-500" },
+  4: { id: 4, label: "Convertida", color: "bg-purple-500" },
 }

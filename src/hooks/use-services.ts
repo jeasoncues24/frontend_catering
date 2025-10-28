@@ -19,7 +19,7 @@ import { useState, useEffect } from "react";
               .finally(() => setIsLoading(false));
 
       }, [companyId, establishmentId, refreshKey]);
-
+      console.log(services)
       return { services, isLoading, error };
   };
 
