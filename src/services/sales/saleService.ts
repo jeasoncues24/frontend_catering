@@ -32,3 +32,57 @@ export const getSales = async (establishmentId: string) => {
 
   return await response.json()
 }
+
+export const historyPaymentSale = async (saleId: string) => {
+  const endpoint = getEndpoint()
+  const token = getToken()
+
+  const url = new URL(`${endpoint}/sales/history-payments/${saleId}`)
+
+  const response = await fetchWithAuth(url.toString(), {
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+  })
+
+  if (!response.ok) {
+    const errorText = await response.text()
+    throw new Error(`Error ${response.status}: ${response.statusText} - ${errorText}`)
+  }
+
+  return await response.json()
+}
+
+
+export const paymentSale = async (saleId: string, paymentAmount: any, paymentMethod: string, notes: string) => {
+  const endpoint = getEndpoint()
+  const token = getToken()
+
+  const url = new URL(`${endpoint}/sales/payments`)
+
+  const data = {
+    saleId: saleId,
+    amount: paymentAmount,
+    method: paymentMethod,
+    notes: notes
+  }
+
+  console.log(data);
+
+  const response = await fetchWithAuth(url.toString(), {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(data)
+  })
+
+  if (!response.ok) {
+    const errorText = await response.text()
+    throw new Error(`${errorText}`)
+  }
+
+  return await response.json()
+}

@@ -31,7 +31,6 @@ export const getPackages = async (establishmentId?: string) => {
     throw new Error(`Error ${response.status}: ${response.statusText} - ${errorText}`);
   }
 
-  console.log(response)
 
   return await response.json();
 };

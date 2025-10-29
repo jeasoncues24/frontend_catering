@@ -5,56 +5,43 @@ import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { CirclePlus, Download, MoreHorizontal, Search } from "lucide-react"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import Image from "next/image"
 import { Skeleton } from "@/components/ui/skeleton"
+import { useCustomer } from "@/hooks/use-customer"
+import { useParams, useSearchParams } from "next/navigation"
+import { useBranchStore } from "@/store/branchStore"
+import cookies from "js-cookie"
 
-// Mock data
-const mockClients = [
-  {
-    id: "1",
-    name: "Sheyla Becerra",
-    email: "sheyla@example.com",
-    phone: "+51 987654321",
-    city: "Lima",
-    status: 1,
-    totalSpent: 15000,
-  },
-  {
-    id: "2",
-    name: "Juan García",
-    email: "juan@example.com",
-    phone: "+51 987654322",
-    city: "Arequipa",
-    status: 1,
-    totalSpent: 8500,
-  },
-  {
-    id: "3",
-    name: "María López",
-    email: "maria@example.com",
-    phone: "+51 987654323",
-    city: "Cusco",
-    status: 1,
-    totalSpent: 12000,
-  },
-  {
-    id: "4",
-    name: "Carlos Rodríguez",
-    email: "carlos@example.com",
-    phone: "+51 987654324",
-    city: "Lima",
-    status: 0,
-    totalSpent: 5000,
-  },
-]
 
 export default function ClientsPage() {
+
+  const params = useParams();
+  const companyId = params.id as string;
+  const searchParams = useSearchParams();
+  const branchIdFormUrl = searchParams?.get('branch');
+  const [establishmentId, setEstablishmentId] = useState<string | undefined>(undefined);
+  const { selectedBranch } = useBranchStore();
   const [searchTerm, setSearchTerm] = useState("")
   const [currentPage, setCurrentPage] = useState(1)
   const [isLoading, setIsLoading] = useState(false)
+  const [refreshKey, setRefreshKey] = useState(0)
 
-  const filteredClients = mockClients.filter(
+  useEffect(() => {
+
+      const user = cookies.get('user');
+      if ( user ) {
+          if ( selectedBranch ) {
+              setEstablishmentId(selectedBranch)
+          }
+      }
+
+  }, [selectedBranch]);
+
+
+  const { customer } = useCustomer(establishmentId!, refreshKey)
+
+  const filteredClients = customer.filter(
     (client) =>
       client.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       client.email.toLowerCase().includes(searchTerm.toLowerCase()),
@@ -130,12 +117,9 @@ export default function ClientsPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="w-4"></TableHead>
                   <TableHead className="text-black font-semibold">Nombre</TableHead>
                   <TableHead className="text-black font-semibold">Email</TableHead>
                   <TableHead className="text-black font-semibold">Teléfono</TableHead>
-                  <TableHead className="text-black font-semibold">Ciudad</TableHead>
-                  <TableHead className="text-black font-semibold">Total gastado</TableHead>
                   <TableHead className="text-black font-semibold">Estado</TableHead>
                   <TableHead className="w-4"></TableHead>
                 </TableRow>
@@ -143,16 +127,10 @@ export default function ClientsPage() {
               <TableBody>
                 {filteredClients.map((client) => (
                   <TableRow key={client.id} className="bg-gray-50 rounded-xl shadow-sm my-2">
-                    <TableCell className="px-4 py-4">
-                      <input type="checkbox" className="w-5 h-5 rounded border-gray-300" />
-                    </TableCell>
                     <TableCell className="px-4 py-4 font-medium text-gray-900">{client.name}</TableCell>
                     <TableCell className="px-4 py-4 text-gray-700">{client.email}</TableCell>
                     <TableCell className="px-4 py-4 text-gray-700">{client.phone}</TableCell>
-                    <TableCell className="px-4 py-4 text-gray-700">{client.city}</TableCell>
-                    <TableCell className="px-4 py-4 font-semibold text-gray-900">
-                      S/ {client.totalSpent.toLocaleString()}
-                    </TableCell>
+                  
                     <TableCell className="px-4 py-4">
                       {client.status === 1 ? (
                         <Badge className="bg-green-100 text-green-600 border-green-100">
@@ -174,7 +152,6 @@ export default function ClientsPage() {
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
-                          <DropdownMenuItem>Ver detalles</DropdownMenuItem>
                           <DropdownMenuItem>Editar</DropdownMenuItem>
                           <DropdownMenuItem className="text-red-600">Eliminar</DropdownMenuItem>
                         </DropdownMenuContent>

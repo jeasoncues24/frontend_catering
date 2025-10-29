@@ -2,28 +2,18 @@
 
 import * as React from "react"
 import {
-  AudioWaveform,
-  BookOpen,
-  Bot,
   Calendar,
   CalendarCheck,
   ChartNoAxesCombined,
   ChefHat,
   CircleUserRound,
-  Command,
   File,
   FileChartLine,
-  Frame,
-  GalleryVerticalEnd,
   LayoutDashboard,
-  Map,
   PackageSearch,
-  PieChart,
   Settings,
-  Settings2,
   ShoppingCart,
   SquareActivity,
-  SquareTerminal,
   Store,
 } from "lucide-react"
 
@@ -67,8 +57,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const data = {
     user: {
       name: isUser,
-      email: isEmail,
-      avatar: "/avatars/shadcn.jpg",
+      email: isEmail
     },
     teams: [
       {
