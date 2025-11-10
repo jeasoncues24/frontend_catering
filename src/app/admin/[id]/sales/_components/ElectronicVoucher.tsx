@@ -52,7 +52,7 @@ export function ElectronicVoucherModal({
   }
 
   const calculateSubtotal = (total: number) => {
-    return total * 0.10 // Subtotal sin IGV
+    return total // Subtotal sin IGV
   }
 
   const calculateTotalConIGV = (sale: { total: any }) => {
@@ -149,9 +149,9 @@ export function ElectronicVoucherModal({
         client: clientData,
         voucher: voucherData,
         amounts: {
-          subtotal: subtotal.toFixed(2),
-          igv: igv.toFixed(2),
-          total: total.toFixed(2)
+          subtotal: subtotal,
+          igv: igv,
+          total: total
         }
       }
 
@@ -216,13 +216,13 @@ export function ElectronicVoucherModal({
                 <div className="bg-white rounded-lg p-4 border border-gray-200">
                   <p className="text-sm text-gray-600 mb-1">Subtotal</p>
                   <p className="text-2xl font-bold text-gray-900">
-                    S/ {subtotal.toFixed(2)}
+                    S/ {subtotal}
                   </p>
                 </div>
                 <div className="bg-white rounded-lg p-4 border border-gray-200">
                   <p className="text-sm text-gray-600 mb-1">IGV (10%)</p>
                   <p className="text-2xl font-bold text-blue-600">
-                    S/ {igv.toFixed(2)}
+                    S/ {igv}
                   </p>
                 </div>
                 <div className="bg-white rounded-lg p-4 border border-gray-200">
@@ -384,7 +384,7 @@ export function ElectronicVoucherModal({
                     className="w-full h-11 px-3 rounded-md border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
                   >
                     <option value="contado">Contado</option>
-                    <option value="credito">Crédito</option>
+                    {/* <option value="credito">Crédito</option> */}
                   </select>
                 </div>
 

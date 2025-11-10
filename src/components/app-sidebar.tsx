@@ -9,6 +9,7 @@ import {
   CircleUserRound,
   File,
   FileChartLine,
+  FileText,
   LayoutDashboard,
   PackageSearch,
   Settings,
@@ -157,6 +158,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         title: "Reportes",
         url: "reports",
         icon: ChartNoAxesCombined
+      },
+      {
+        title: "Comprobantes Electronicos",
+        url: "electronic-voucher",
+        icon: FileText
       },
       {
         title: "Mi sucursal",

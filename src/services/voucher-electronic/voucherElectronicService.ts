@@ -20,9 +20,9 @@ export interface ElectronicVoucherPayload {
     observations?: string;
   };
   amounts: {
-    subtotal: string;
-    igv: string;
-    total: string;
+    subtotal: any;
+    igv: any;
+    total: any;
   };
 }
 
@@ -31,6 +31,7 @@ export interface ElectronicVoucherPayload {
  */
 export const generateElectronicVoucher = async (payload: ElectronicVoucherPayload) => {
   try {
+
     const response = await fetch(`${API_BASE_URL}/electronic-voucher/${payload.saleId}/generate-voucher`, {
       method: 'POST',
       headers: {
@@ -98,3 +99,28 @@ export const sendVoucherByEmail = async (saleId: string, email: string) => {
     throw new Error(error.message || 'Error al enviar comprobante');
   }
 };
+
+
+
+/**
+ * Obtener todos los comprobantes
+ */
+
+export const listElectronicVouchers = async (establishment_id?: string) => {
+
+    const url = new URL(`${API_BASE_URL}/electronic-voucher/list/${establishment_id}`);
+
+    const response = await fetch(url.toString(), {
+        headers: {
+            'Content-Type': 'application/json'
+        }
+    });
+
+
+    if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`Error ${response.status}: ${response.statusText} - ${errorText}`);
+    }
+
+    return await response.json();
+}
