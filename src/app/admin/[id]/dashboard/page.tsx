@@ -27,9 +27,9 @@ import { cn } from "@/lib/utils" // Asumo que tienes una utilidad 'cn' para comb
 // Los KPI se mantienen, pero extraeremos "Ingresos" para la tarjeta principal
 const allKpiData = [
   { label: "Total de ventas", value: "2,450", change: "+12%", icon: DollarSign, color: "bg-green-100 text-green-600" },
-  { label: "Stock Total", value: "2,450", change: "+12%", icon: Package, color: "bg-blue-100 text-blue-600" },
-  { label: "Eventos Este Mes", value: "24", change: "+8%", icon: ShoppingCart, color: "bg-green-100 text-green-600" },
-  { label: "Clientes Activos", value: "156", change: "+5%", icon: Users, color: "bg-purple-100 text-purple-600" },
+  { label: "Stock total", value: "2,450", change: "+12%", icon: Package, color: "bg-blue-100 text-blue-600" },
+  { label: "Eventos este mes", value: "24", change: "+8%", icon: ShoppingCart, color: "bg-green-100 text-green-600" },
+  { label: "Clientes activos", value: "156", change: "+5%", icon: Users, color: "bg-purple-100 text-purple-600" },
 ]
 const totalVentas = { 
   label: "Total en ventas", 
@@ -116,7 +116,7 @@ export default function DashboardPage() {
                 </div> */}
                 <div className="flex gap-2 p-1 bg-gray-100 rounded-lg">
                     {/* Botones de selección de tiempo */}
-                    {["Hoje", "Ontem", "Essa Semana", "Esse mês"].map((time, index) => (
+                    {["Hoy", "Esta semana", "Este mes"].map((time, index) => (
                         <Button 
                             key={time} 
                             variant={index === 0 ? "default" : "ghost"}
@@ -130,7 +130,7 @@ export default function DashboardPage() {
                     ))}
                     <Button variant="ghost" size="sm" className="text-gray-600 hover:bg-gray-200">
                         <CalendarDays className="h-4 w-4 mr-2" />
-                        Escolher data
+                        Escoger fecha
                     </Button>
                 </div>
             </div>

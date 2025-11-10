@@ -26,7 +26,8 @@ const ROLES: Record<number, string> = {
   2: "Admin",
   3: "Gerente",
   4: "Colaborador",
-  5: "Cliente"
+  5: "Cliente",
+  6: "Maestro de ceremonias"
 };
 
 export default function UserConfigComponent({ companyId, establishmentId }: { companyId: string, establishmentId?: string }) {
@@ -79,7 +80,7 @@ export default function UserConfigComponent({ companyId, establishmentId }: { co
     <>
       <div className="flex justify-between items-start mb-6">
         <div>
-          <h1 className="text-2xl font-semibold text-gray-900 mb-2">Usuarios</h1>
+          <h1 className="text-2xl font-semibold text-gray-900 mb-2">Colaboradores</h1>
         </div>
         <div className="flex space-x-3">
           <Button variant="outline" className="flex items-center space-x-2 h-12 px-6">
@@ -91,7 +92,7 @@ export default function UserConfigComponent({ companyId, establishmentId }: { co
             onClick={() => setIsCreateModalOpen(true)}
           >
             <CirclePlus className="h-16 w-16"/>
-            Crear usuario
+            Crear colaborador
           </Button>
         </div>
       </div>
@@ -102,7 +103,7 @@ export default function UserConfigComponent({ companyId, establishmentId }: { co
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 w-5 h-5" />
             <input
               type="text"
-              placeholder="Buscar usuario"
+              placeholder="Buscar colaborador"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="w-full h-10 pl-10 pr-10 py-2 rounded-lg bg-gray-100 text-gray-700 placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-black border-0"

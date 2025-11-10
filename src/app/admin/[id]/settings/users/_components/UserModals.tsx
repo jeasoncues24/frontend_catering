@@ -10,7 +10,8 @@ const ROLES: Record<number, string> = {
   2: "Admin",
   3: "Gerente",
   4: "Colaborador",
-  5: "Cliente"
+  5: "Cliente",
+  6: "Maestros de Ceremonia"
 };
 
 interface CreateUserModalProps {
@@ -72,7 +73,7 @@ export function CreateUserModal({ open, onClose, onCreate, companyId, establishm
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle className="text-lg font-semibold">Crear nuevo usuario</DialogTitle>
+          <DialogTitle className="text-lg font-semibold">Crear nuevo colaborador</DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
           <div className="mb-6">

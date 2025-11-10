@@ -70,7 +70,7 @@ export default function BranchesPage({ params }: Props) {
 
   const handleSelectBranch = (branch: { id: string }) => {
       setBranch(branch.id)
-      router.push(`/admin/${id}/event-quote`)
+      router.push(`/admin/${id}/dashboard`)
   }
 
   const handleLogout = () => {

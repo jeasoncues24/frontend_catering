@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Textarea } from "@/components/ui/textarea"
 import { Switch } from "@/components/ui/switch"
 import {
     FolderOpen,
@@ -165,7 +164,7 @@ export default function CompanyPage() {
     return (
         <div className="min-h-screen bg-gray-100 text-gray-900 p-8">
             <main className="flex-1 p-6">
-                <div className="max-w-6xl mx-auto">
+                <div className="max-w-full mx-auto">
                     <h1 className="text-2xl font-semibold text-gray-900 mb-2">Configuración de empresa</h1>
                     <p className="mb-6 text-sm text-gray-500">Ingresar los datos fiscales de la empresa para tener una mejor experiencia en el sistema.</p>
 

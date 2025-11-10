@@ -35,6 +35,79 @@ export const getUsers = async (companyId: string, establishmentId?: string) => {
   return await response.json();
 };
 
+
+export const getColaboradoresByService = async (serviceId: string) => {
+  const endpoint = getEndpoint();
+  const token = getToken();
+
+  const url = new URL(`${endpoint}/services/list-colaboradores/${serviceId}`);
+
+  const response = await fetchWithAuth(url.toString(), {
+    headers: {
+      'Content-Type': 'application/json'
+    }
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(`Error ${response.status}: ${response.statusText} - ${errorText}`);
+  }
+
+  return await response.json();
+};
+
+export const getColaboradorAgendaService = async (establishmentId: string, agendaId: string, serviceId: string) => {
+  const endpoint = getEndpoint();
+  const token = getToken();
+
+  // const url = new URL(`${endpoint}/logistics/list-colaborador-service/${agendaId}?serviceId=${serviceId}`);
+  const url = new URL(`${endpoint}/logistics/event/list/available-colaboradores?agendaId=${agendaId}&serviceId=${serviceId}&establishmentId=${establishmentId}`);
+
+  const response = await fetchWithAuth(url.toString(), {
+    headers: {
+      'Content-Type': 'application/json'
+    }
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(`Error ${response.status}: ${response.statusText} - ${errorText}`);
+  }
+
+
+  return await response.json();
+};
+
+export const getAvailableColaboradores = async (
+  establishmentId: string, 
+  agendaId: string, 
+  serviceId: string
+) => {
+  const endpoint = getEndpoint();
+  const token = getToken();
+
+  const url = new URL(
+    `${endpoint}/logistics/event/list/available-colaboradores`
+  );
+  url.searchParams.append("agendaId", agendaId);
+  url.searchParams.append("serviceId", serviceId);
+  url.searchParams.append("establishmentId", establishmentId);
+
+  const response = await fetchWithAuth(url.toString(), {
+    headers: {
+      'Authorization': `Bearer ${token}`,
+      'Content-Type': 'application/json'
+    }
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(`Error ${response.status}: ${response.statusText} - ${errorText}`);
+  }
+
+  return await response.json();
+};
+
 export const createUser = async (data: any) => {
   const endpoint = getEndpoint();
   const token = getToken();

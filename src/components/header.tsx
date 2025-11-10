@@ -14,6 +14,18 @@ import { Button } from './ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from './ui/dropdown-menu';
 import { Avatar, AvatarFallback } from './ui/avatar';
+import { Badge } from './ui/badge';
+import { ScrollArea } from './ui/scroll-area';
+
+// Tipos para las notificaciones
+interface Notification {
+    id: string;
+    type: 'reminder' | 'event' | 'alert';
+    title: string;
+    message: string;
+    date: Date;
+    read: boolean;
+}
 
 function HeaderComponent() {
     const [branch, setBranch] = useState<Branch | null>(null);
@@ -21,9 +33,48 @@ function HeaderComponent() {
     const pathname = usePathname();
     const searchParams = useSearchParams();
     const [dropdownOpen, setDropdownOpen] = useState(false)
+    const [notificationsOpen, setNotificationsOpen] = useState(false)
     const [isEmail, setIsEmail] = useState("")
     const [isUser, setIsUser] = useState("");
     const isOpen = useBranchStore((state) => state.isOpen);
+
+    // Estado para las notificaciones
+    const [notifications, setNotifications] = useState<Notification[]>([
+        {
+            id: '1',
+            type: 'reminder',
+            title: 'Recordatorio',
+            message: 'Tienes una reunión con el equipo de ventas',
+            date: new Date(),
+            read: false
+        },
+        {
+            id: '2',
+            type: 'event',
+            title: 'Evento mañana',
+            message: 'Presentación de resultados trimestrales a las 10:00 AM',
+            date: new Date(Date.now() + 86400000), // mañana
+            read: false
+        },
+        {
+            id: '3',
+            type: 'reminder',
+            title: 'Recordatorio',
+            message: 'Revisar inventario de productos',
+            date: new Date(),
+            read: false
+        },
+        {
+            id: '4',
+            type: 'event',
+            title: 'Evento próximo',
+            message: 'Capacitación del personal el viernes',
+            date: new Date(Date.now() + 172800000), // pasado mañana
+            read: true
+        }
+    ]);
+
+    const unreadCount = notifications.filter(n => !n.read).length;
 
     useEffect(() => {
         const user = cookies.get("user");
@@ -43,6 +94,48 @@ function HeaderComponent() {
         clearBranch();
         // await logout()
         setDropdownOpen(false)
+    }
+
+    const markAsRead = (id: string) => {
+        setNotifications(prev => 
+            prev.map(n => n.id === id ? { ...n, read: true } : n)
+        );
+    }
+
+    const markAllAsRead = () => {
+        setNotifications(prev => 
+            prev.map(n => ({ ...n, read: true }))
+        );
+    }
+
+    const formatDate = (date: Date) => {
+        const today = new Date();
+        const tomorrow = new Date(today);
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        
+        const isToday = date.toDateString() === today.toDateString();
+        const isTomorrow = date.toDateString() === tomorrow.toDateString();
+        
+        if (isToday) return 'Hoy';
+        if (isTomorrow) return 'Mañana';
+        
+        return date.toLocaleDateString('es-ES', { 
+            day: 'numeric', 
+            month: 'short' 
+        });
+    }
+
+    const getNotificationIcon = (type: string) => {
+        switch(type) {
+            case 'reminder':
+                return '🔔';
+            case 'event':
+                return '📅';
+            case 'alert':
+                return '⚠️';
+            default:
+                return '📌';
+        }
     }
 
     return (
@@ -133,6 +226,42 @@ function HeaderComponent() {
                     transform: scale(1.05);
                 }
                 
+                .notification-button {
+                    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+                    position: relative;
+                }
+                
+                .notification-button:hover {
+                    background-color: rgba(59, 130, 246, 0.1);
+                    transform: scale(1.05);
+                }
+                
+                .notification-badge {
+                    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+                }
+                
+                @keyframes pulse {
+                    0%, 100% {
+                        opacity: 1;
+                    }
+                    50% {
+                        opacity: 0.8;
+                    }
+                }
+                
+                .notification-item {
+                    transition: all 0.15s ease-in-out;
+                    cursor: pointer;
+                }
+                
+                .notification-item:hover {
+                    background-color: rgba(59, 130, 246, 0.05);
+                }
+                
+                .notification-unread {
+                    background-color: rgba(59, 130, 246, 0.03);
+                }
+                
                 .dropdown-item {
                     transition: all 0.15s ease-in-out;
                 }
@@ -179,6 +308,104 @@ function HeaderComponent() {
                 </div>
 
                 <div className="flex items-center gap-3">
+                    {/* Botón de Notificaciones */}
+                    <Popover open={notificationsOpen} onOpenChange={setNotificationsOpen}>
+                        <PopoverTrigger asChild>
+                            <Button 
+                                variant="ghost" 
+                                size="icon"
+                                className="notification-button rounded-full relative"
+                            >
+                                <Bell className="h-6 w-6 text-gray-700" />
+                                {unreadCount > 0 && (
+                                    <Badge 
+                                        className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center p-0 bg-red-500 text-white text-xs notification-badge"
+                                    >
+                                        {unreadCount}
+                                    </Badge>
+                                )}
+                            </Button>
+                        </PopoverTrigger>
+                        <PopoverContent 
+                            className="w-[380px] p-0 rounded-xl shadow-xl border-gray-200 popover-smooth" 
+                            align="end"
+                        >
+                            <div className="flex items-center justify-between p-4 border-b border-gray-100">
+                                <h3 className="font-semibold text-gray-900">Notificaciones</h3>
+                                {unreadCount > 0 && (
+                                    <Button 
+                                        variant="ghost" 
+                                        size="sm" 
+                                        className="text-xs text-blue-600 hover:text-blue-700 hover:bg-blue-50 h-7"
+                                        onClick={markAllAsRead}
+                                    >
+                                        Marcar todas como leídas
+                                    </Button>
+                                )}
+                            </div>
+                            
+                            <ScrollArea className="h-[400px]">
+                                {notifications.length === 0 ? (
+                                    <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
+                                        <Bell className="h-12 w-12 text-gray-300 mb-3" />
+                                        <p className="text-sm text-gray-500">No tienes notificaciones</p>
+                                    </div>
+                                ) : (
+                                    <div className="divide-y divide-gray-100">
+                                        {notifications.map((notification) => (
+                                            <div
+                                                key={notification.id}
+                                                className={`notification-item p-4 ${!notification.read ? 'notification-unread' : ''}`}
+                                                onClick={() => markAsRead(notification.id)}
+                                            >
+                                                <div className="flex gap-3">
+                                                    {/* <div className="flex-shrink-0 text-2xl mt-0.5">
+                                                        {getNotificationIcon(notification.type)}
+                                                    </div> */}
+                                                    <div className="flex-1 min-w-0">
+                                                        <div className="flex items-start justify-between gap-2 mb-1">
+                                                            <p className="text-sm font-semibold text-gray-900">
+                                                                {notification.title}
+                                                            </p>
+                                                            {!notification.read && (
+                                                                <div className="w-2 h-2 bg-blue-500 rounded-full flex-shrink-0 mt-1.5"></div>
+                                                            )}
+                                                        </div>
+                                                        <p className="text-sm text-gray-600 mb-2 leading-relaxed">
+                                                            {notification.message}
+                                                        </p>
+                                                        <div className="flex items-center gap-2">
+                                                            <span className="text-xs font-medium text-blue-600 bg-blue-50 px-2 py-1 rounded-full">
+                                                                {formatDate(notification.date)}
+                                                            </span>
+                                                            <span className="text-xs text-gray-400">
+                                                                {notification.date.toLocaleTimeString('es-ES', { 
+                                                                    hour: '2-digit', 
+                                                                    minute: '2-digit' 
+                                                                })}
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </ScrollArea>
+                            
+                            {notifications.length > 0 && (
+                                <div className="p-3 border-t border-gray-100">
+                                    <Button 
+                                        variant="ghost" 
+                                        className="w-full text-sm text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                                    >
+                                        Ver todas las notificaciones
+                                    </Button>
+                                </div>
+                            )}
+                        </PopoverContent>
+                    </Popover>
+
                     <Popover>
                         <PopoverTrigger asChild>
                             <Button 

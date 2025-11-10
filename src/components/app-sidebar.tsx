@@ -15,6 +15,7 @@ import {
   ShoppingCart,
   SquareActivity,
   Store,
+  Truck,
 } from "lucide-react"
 
 import { NavMain } from "@/components/nav-main"
@@ -138,6 +139,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         icon: File
       },
       {
+        title: "Logistica",
+        url: "logistic",
+        icon: Truck
+      },
+      {
         title: "Clientes",
         url: "customer",
         icon: CircleUserRound
@@ -171,7 +177,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             url: "settings/establishment"
           },
           {
-            title: "Usuarios",
+            title: "Colaboradores",
             url: "settings/users"
           },
           {

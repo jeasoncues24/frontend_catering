@@ -22,6 +22,7 @@ import { paymentSale } from "@/services/sales/saleService"
 import { useHistoryPayments } from "@/hooks/use-history-payments"
 import { useProducts } from "@/hooks/use-products"
 import { SaleTicket } from "@/components/SaleTicket"
+import { ElectronicVoucherModal } from "./_components/ElectronicVoucher"
 // import { addItemsToSale } from "@/services/sales/saleService"
 
 export default function SalesPage() {
@@ -44,6 +45,7 @@ export default function SalesPage() {
   const [searchTerm, setSearchTerm] = useState("")
   const [selectedSale, setSelectedSale] = useState<any>(null)
   const [showPaymentModal, setShowPaymentModal] = useState(false)
+  const [showComprobanteElectronicoModal, setShowComprobanteElectronicoModal] = useState(false)
   const [showScheduleModal, setShowScheduleModal] = useState(false)
   const [showAddItemsModal, setShowAddItemsModal] = useState(false)
   const [selectedCategory, setSelectedCategory] = useState("Todos")
@@ -121,20 +123,33 @@ export default function SalesPage() {
     }
   }
 
-  const formatDate = (dateString: string | Date) => {
-    const date = new Date(dateString)
-    return date.toLocaleDateString('es-PE', { 
-      year: 'numeric', 
-      month: '2-digit', 
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit'
+  const formatDate = (isoDate: string | Date) => {
+    let date: Date
+    
+    if (typeof isoDate === 'string') {
+      const dateOnly = isoDate.split('T')[0] 
+      const [y, m, d] = dateOnly.split('-').map(Number)
+      date = new Date(y, m - 1, d) 
+    } else {
+      date = isoDate
+    }
+    
+    return date.toLocaleDateString("es-PE", {
+      day: "numeric",
+      month: "long",
+      year: "numeric"
     })
   }
 
   const calculatePaid = (sale: any) => {
     return sale.anticipo || 0
   }
+
+  const calculateIGV = (sale: any) => {
+    return sale.total * 0.10
+  }
+
+
 
   const calculatePending = (sale: any) => {
     return sale.saldo_pendiente ?? sale.total
@@ -318,6 +333,7 @@ export default function SalesPage() {
           <Button 
             className="flex items-center gap-2 bg-black text-white font-bold rounded-lg h-12 px-6 text-base hover:bg-gray-800"
             onClick={() => router.push(`/${companyId}/sales/new`)}
+            disabled
           >
             <CirclePlus className="w-5 h-5" />
             <span>Nueva venta</span>
@@ -440,6 +456,17 @@ export default function SalesPage() {
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
+                              {sale.status === 2 && (
+                                <DropdownMenuItem
+                                  onClick={() => {
+                                    setSelectedSale(sale)
+                                    setShowComprobanteElectronicoModal(true)
+                                  }}
+                                  disabled={sale.status === 3}
+                                >
+                                  Generar comprobante electronico
+                                </DropdownMenuItem>
+                              )}
                               <DropdownMenuItem onClick={() => setSelectedSale(sale)}>
                                 Ver detalles
                               </DropdownMenuItem>
@@ -452,6 +479,7 @@ export default function SalesPage() {
                               >
                                 Registrar pago
                               </DropdownMenuItem>
+                             
                               <DropdownMenuItem
                                 onClick={() => {
                                   setSelectedSale(sale)
@@ -496,7 +524,7 @@ export default function SalesPage() {
         </Tabs>
 
         {/* Modal de detalles de venta */}
-        {selectedSale && !showPaymentModal && !showScheduleModal && !showAddItemsModal && (
+        {selectedSale && !showPaymentModal && !showScheduleModal && !showAddItemsModal && !showComprobanteElectronicoModal && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
             <Card className="w-full max-w-2xl">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
@@ -661,6 +689,9 @@ export default function SalesPage() {
             </Card>
           </div>
         )}
+
+
+
 
         {/* Modal de cronograma de pagos */}
         {showScheduleModal && selectedSale && (
@@ -955,6 +986,19 @@ export default function SalesPage() {
             </Card>
           </div>
         )}
+
+
+        <ElectronicVoucherModal
+          selectedSale={selectedSale}
+          showModal={showComprobanteElectronicoModal}
+          onClose={() => {
+            setShowComprobanteElectronicoModal(false)
+            setSelectedSale(null)
+          }}
+          onSuccess={() => {
+            setRefreshKey(prev => prev + 1)
+          }}
+        />
       </div>
     </>
   )

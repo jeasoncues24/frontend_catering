@@ -17,6 +17,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useService } from "@/hooks/use-services";
 import { createServiceS, deleteServiceS, updateServiceS } from "@/services/services-for-clients/serviceForClients";
 import AmarrarProductsModal from "./AmarrarProductos";
+import AsignarColaborador from "./AsignarColaborador";
 
 // Lista de colores de fondo para los badges
 const badgeColors = [
@@ -60,6 +61,7 @@ export default function ServicesForClientsList({ companyId, establishmentId }: {
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
     const [isEditModalOpen, setIsEditModalOpen] = useState(false)
     const [isAmarrarProductosModalOpen, setIsAmarrarProductosModalOpen] = useState(false)
+    const [isAsignarColaborador, setIsAsignarColaborador] = useState(false)
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
     const [isSheetOpen, setIsSheetOpen] = useState(false);
 
@@ -90,6 +92,39 @@ export default function ServicesForClientsList({ companyId, establishmentId }: {
                 })
             }
         } catch (error) {
+            customToast.error({
+                title: "Ocurrio un error",
+                description: "Vuelve a intentarlo por favor."
+            })
+        }
+    }
+
+    const handleAmarrarColaborador = async ( data: { colaboradorId: string, serviceId: string, status: number }) => {
+        try {
+
+            const endpoint = process.env.NEXT_PUBLIC_ENDPOINT_API_DEV;
+            const response = await fetch(`${endpoint}/services/amarrar-colaborador`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data),
+            })
+
+            const result = await response.json()
+
+            if (result.success) {
+                customToast.success({
+                    title: "Servicio amarrado",
+                    description: "Se amarraron los colaboradores correctamente al servicio."
+                })
+                setRefreshKey((prev) => prev + 1) 
+            } else {
+                customToast.error({
+                    title: "Ocurrio un error",
+                    description: "Vuelve a intentarlo por favor."
+                })
+            }
+
+        }  catch (error) {
             customToast.error({
                 title: "Ocurrio un error",
                 description: "Vuelve a intentarlo por favor."
@@ -224,7 +259,6 @@ export default function ServicesForClientsList({ companyId, establishmentId }: {
                                         <TableRow>
                                             <TableHead className="w-4"></TableHead>
                                             <TableHead className="text-black font-semibold">Nombre</TableHead>
-                                            <TableHead className="text-black font-semibold">Duración</TableHead>
                                             <TableHead className="text-black font-semibold">Precio</TableHead>
                                             <TableHead className="text-black font-semibold">Categoria</TableHead>
                                             <TableHead className="text-black font-semibold">Estado</TableHead>
@@ -252,7 +286,6 @@ export default function ServicesForClientsList({ companyId, establishmentId }: {
                                                     </div>
                                                 </TableCell>
                                                 <TableCell>{service.name}</TableCell>
-                                                <TableCell>{service.duration} hora(s)</TableCell>
                                                 <TableCell>S/ {service.price.toFixed(2)}</TableCell>
                                                 <TableCell>
                                                     <Badge className={getBadgeColor(service.category.name)}>
@@ -287,6 +320,14 @@ export default function ServicesForClientsList({ companyId, establishmentId }: {
                                                                 }}
                                                             >
                                                                 Ver
+                                                            </DropdownMenuItem>
+                                                            <DropdownMenuItem
+                                                                onClick={() => {
+                                                                    setSelectedService(service);
+                                                                    setIsAsignarColaborador(true);
+                                                                }}
+                                                            >
+                                                                Asignar colaborador
                                                             </DropdownMenuItem>
                                                             <DropdownMenuItem
                                                                 onClick={() => {
@@ -441,6 +482,15 @@ export default function ServicesForClientsList({ companyId, establishmentId }: {
                     onClose={() => setIsAmarrarProductosModalOpen(false)}
                     onCreate={handleAmarrarProductos}
                     service={selectedService}
+                    establishmentId={establishmentId!}
+                />
+
+                <AsignarColaborador 
+                    open={isAsignarColaborador}
+                    onClose={() => setIsAsignarColaborador(false)}
+                    onCreate={handleAmarrarColaborador}
+                    service={selectedService}
+                    companyId={companyId}
                     establishmentId={establishmentId!}
                 />
                 
