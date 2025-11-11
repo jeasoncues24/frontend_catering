@@ -21,7 +21,7 @@ export interface Quote {
   eventDate?: string
   eventDateType?: "fija" | "tentativa"
   eventTimeOfDay?: "dia" | "noche"
-  location?: any
+  location?: string
   payments?: PaymentSchedule
 }
 
@@ -32,10 +32,10 @@ export type QuoteStatus =
   | 4      // Convertida a venta
 
 export interface QuoteCustomizations {
-  selectedLocation?: any
-  selectedServices?: any[]
-  selectedProducts?: any[]
-  selectedGifts?: any[]
+  selectedLocation?: string
+  selectedServices?: string[]
+  selectedProducts?: string[]
+  selectedGifts?: string[]
   additionalRequests?: string
 }
 

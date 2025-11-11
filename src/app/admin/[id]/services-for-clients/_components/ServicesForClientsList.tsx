@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { CheckCircle, CheckCircle2, Circle, Download, MoreHorizontal, Plus, Search, Package, CirclePlus } from "lucide-react";
+import { CheckCircle2, Download, MoreHorizontal, Plus, Search, CirclePlus } from "lucide-react";
 import { useState } from "react";
 import { CreateServiceModal, DeleteServiceModal, EditServiceModal } from "./ServicesModals";
 import { customToast } from "@/components/ui/custom-toast";

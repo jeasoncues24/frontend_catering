@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Checkbox } from "@/components/ui/checkbox"
 import { useEffect, useState, useMemo } from "react"
-import { X, Search } from "lucide-react"
+import { Search } from "lucide-react"
 import { getColaboradoresByService, getUsers } from "@/services/users/userService"
 
 interface Props {

@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
-import { X, FileText, Building2, User, Mail, Phone, MapPin, Calendar, Hash, Loader2 } from "lucide-react"
+import { X, FileText, Loader2 } from "lucide-react"
 import { customToast } from "@/components/ui/custom-toast"
 import { generateElectronicVoucher } from "@/services/voucher-electronic/voucherElectronicService"
 

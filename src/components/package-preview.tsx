@@ -4,7 +4,7 @@ import { useRef } from "react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
-import { ArrowLeft, Download, Printer, MapPin, Briefcase, Package, Gift } from "lucide-react"
+import { ArrowLeft, Download } from "lucide-react"
 
 interface PackagePreviewProps {
   packageData: any

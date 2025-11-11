@@ -7,7 +7,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import {
   Search,
   Download,
-  Plus,
   MoreHorizontal,
   Loader2,
   CirclePlus

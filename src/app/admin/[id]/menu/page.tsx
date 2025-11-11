@@ -4,16 +4,11 @@ import { useEffect, useState } from "react"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { MenuTypesModule } from "@/components/menu/menu-types-module"
 import { MenuStructureModule } from "@/components/menu/menu-structure-module"
-import { useParams, useSearchParams } from "next/navigation"
 import { useBranchStore } from "@/store/branchStore"
 import cookies from "js-cookie"
 import MenuComponentsModule from "@/components/menu/menu-components-module"
 
 export default function MenuBuilderPage() {
-  const params = useParams();
-  const companyId = params.id as string;
-  const searchParams = useSearchParams();
-  const branchIdFormUrl = searchParams?.get('branch');
   const [establishmentId, setEstablishmentId] = useState<string | undefined>(undefined);
   const { selectedBranch } = useBranchStore();
   

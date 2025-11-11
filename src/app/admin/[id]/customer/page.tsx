@@ -9,23 +9,15 @@ import { useEffect, useState } from "react"
 import Image from "next/image"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useCustomer } from "@/hooks/use-customer"
-import { useParams, useSearchParams } from "next/navigation"
 import { useBranchStore } from "@/store/branchStore"
 import cookies from "js-cookie"
 
 
 export default function ClientsPage() {
-
-  const params = useParams();
-  const companyId = params.id as string;
-  const searchParams = useSearchParams();
-  const branchIdFormUrl = searchParams?.get('branch');
   const [establishmentId, setEstablishmentId] = useState<string | undefined>(undefined);
   const { selectedBranch } = useBranchStore();
   const [searchTerm, setSearchTerm] = useState("")
-  const [currentPage, setCurrentPage] = useState(1)
-  const [isLoading, setIsLoading] = useState(false)
-  const [refreshKey, setRefreshKey] = useState(0)
+  const refreshKey = 0
 
   useEffect(() => {
 
@@ -39,7 +31,7 @@ export default function ClientsPage() {
   }, [selectedBranch]);
 
 
-  const { customer } = useCustomer(establishmentId!, refreshKey)
+  const { customer, isLoading } = useCustomer(establishmentId!, refreshKey)
 
   const filteredClients = customer.filter(
     (client) =>

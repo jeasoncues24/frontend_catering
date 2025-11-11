@@ -10,13 +10,6 @@ import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import { QuoteFormData } from "@/types/quote"
 import {
-  User,
-  Mail,
-  Phone,
-  DollarSign,
-  Users,
-  Package,
-  Utensils,
   Check,
   AlertCircle,
   Gift,

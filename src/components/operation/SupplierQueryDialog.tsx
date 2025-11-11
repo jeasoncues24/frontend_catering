@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Search, Building2, Phone, Mail, DollarSign, Truck, CheckCircle2, Loader2 } from "lucide-react";
+import { Search, Phone, Mail, CheckCircle2, Loader2 } from "lucide-react";
 import {
   Dialog,
   DialogContent,

@@ -1,3 +1,4 @@
+import { Warehouse } from "@/interfaces/warehouse.interface";
 import { fetchWithAuth } from "@/lib/fetchWithAuth";
 import cookies from "js-cookie";
 
@@ -37,7 +38,7 @@ export const getWarehousesByEstablishment = async (establishment_id?: string) =>
 }
 
 
-export const createWarehouse = async (data: any, establishmentId: string) => {
+export const createWarehouse = async (data: Warehouse, establishmentId: string) => {
     const endpoint = getEndpoint();
     const token = getToken();
 

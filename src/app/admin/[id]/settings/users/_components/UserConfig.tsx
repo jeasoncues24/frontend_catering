@@ -20,6 +20,7 @@ import { customToast } from "@/components/ui/custom-toast"
 import { useUsers } from "@/hooks/use-users"
 import { CreateUserModal, DeleteUserModal, EditUserModal } from "./UserModals"
 import { Empty } from "@/components/icons/Empty"
+import { User } from "@/interfaces/user.interface"
 
 const ROLES: Record<number, string> = {
   1: "Super Admin",
@@ -45,7 +46,7 @@ export default function UserConfigComponent({ companyId, establishmentId }: { co
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
 
 
-  const handleCreateUser = async (data: any) => {
+  const handleCreateUser = async (data: User) => {
     try {
       await createUser(data)
       customToast.success({ title: "Usuario creado", description: "El usuario fue creado correctamente." })
@@ -55,7 +56,7 @@ export default function UserConfigComponent({ companyId, establishmentId }: { co
     }
   }
 
-  const handleEditUser = async (data: any) => {
+  const handleEditUser = async (data: User) => {
     try {
       await updateUser(selectedUser.id, data)
       customToast.success({ title: "Usuario actualizado", description: "El usuario fue actualizado correctamente." })

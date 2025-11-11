@@ -206,13 +206,13 @@ export default function AgendaPage() {
   }
 
   const selectedEvents = getEventsByDate()
-  const selectedEvent = selectedEvents.find((ev) => ev.id === selectedEventId) || null
+  // const selectedEvent = selectedEvents.find((ev) => ev.id === selectedEventId) || null
 
-  const isToday = (date: Date | null) => {
-    if (!date) return false
-    const today = new Date()
-    return today.toDateString() === date.toDateString()
-  }
+  // const isToday = (date: Date | null) => {
+  //   if (!date) return false
+  //   const today = new Date()
+  //   return today.toDateString() === date.toDateString()
+  // }
 
   // Validar si el evento puede iniciar seguimiento (faltando 2 días o menos)
   const canStartEventTracking = (eventDate: Date) => {

@@ -8,7 +8,6 @@ import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Input } from "@/components/ui/input"
 import { useQuotes } from "@/hooks/use-quotes"
-import { Quote, QUOTE_STATUS_LABELS } from "@/types/quote"
 import {
   Plus,
   Search,
@@ -25,7 +24,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { useBranchStore } from "@/store/branchStore"
@@ -50,10 +48,9 @@ export default function QuotesPage() {
   }, [selectedBranch]);
 
   const [searchTerm, setSearchTerm] = useState("")
-  const [refreshKey, setRefreshKey] = useState(0)
+  let refreshKey = 0
 
   const { quotes, isLoading, error } = useQuotes(establishmentId, refreshKey)
-  console.log("Quotes:", quotes)
   // const filteredQuotes = quotes.filter((quote) => {
   //   const search = searchTerm.toLowerCase()
   //   return (
@@ -92,14 +89,6 @@ export default function QuotesPage() {
 
   const handleViewQuote = (quoteId: string) => {
     router.push(`/admin/${companyId}/proforma-quotes/${quoteId}`)
-  }
-
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString("es-ES", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    })
   }
 
   const formatCurrency = (amount: number) => {

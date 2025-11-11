@@ -1,7 +1,6 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { useParams } from "next/navigation"
 import cookies from "js-cookie"
 import { useBranchStore } from "@/store/branchStore"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -32,7 +31,6 @@ import {
 const colors = ["#3b82f6", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6"]
 
 export default function ReportsPage() {
-  const params = useParams()
   const { selectedBranch } = useBranchStore()
   const [establishmentId, setEstablishmentId] = useState<string | undefined>(undefined)
   const [activeTab, setActiveTab] = useState("stock")

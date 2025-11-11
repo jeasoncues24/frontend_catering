@@ -1,19 +1,16 @@
 "use client";
 
-import { useParams, useSearchParams } from "next/navigation";
+import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import cookies from "js-cookie";
 import { useBranchStore } from "@/store/branchStore";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { WarehouseModule } from "@/components/inventory/warehouse-module";
 import { GuidesModule } from "@/components/inventory/guides-module";
-import { TransfersModule } from "@/components/inventory/tranfers-module";
 
 export default function InventoryPage() {
     const params = useParams();
     const companyId = params.id as string;
-    const searchParams = useSearchParams();
-    const branchIdFormUrl = searchParams?.get('branch');
     const [establishmentId, setEstablishmentId] = useState<string | undefined>(undefined);
     const { selectedBranch } = useBranchStore();
     const [activeTab, setActiveTab] = useState("warehouses");

@@ -4,9 +4,7 @@ import { useState } from "react"
 import { useParams, useRouter } from "next/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
-import { Separator } from "@/components/ui/separator"
 import { useQuote } from "@/hooks/use-quotes"
 import { QUOTE_STATUS_LABELS } from "@/types/quote"
 import { convertQuoteToSale, updateQuoteStatus } from "@/services/quotes/quoteService"
@@ -457,12 +455,6 @@ export default function QuoteDetailPage() {
       </div>
     )
   }
-
-  const menuItemsCount =
-    (quote.menu?.starters?.length || 0) +
-    (quote.menu?.mainCourses?.length || 0) +
-    (quote.menu?.desserts?.length || 0) +
-    (quote.menu?.beverages?.length || 0)
 
   const canConvert = quote[0].status === 1 || quote[0].status === 2 || quote[0].status === 3
 

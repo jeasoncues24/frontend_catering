@@ -2,6 +2,7 @@
 
 import { AppSidebar } from "@/components/app-sidebar"
 import HeaderComponent from "@/components/header"
+import { Loading } from "@/components/loading"
 import { CustomToaster } from "@/components/ui/custom-toast"
 import {
   SidebarInset,
@@ -22,6 +23,10 @@ export default function AppAgendaPro({ children }: { children: React.ReactNode }
     if (!companyId) return;
     setLoading(true);
   }, [companyId]);
+
+  if ( !loading ) {
+    return <Loading description="..." />
+  }
 
   return (
     <>

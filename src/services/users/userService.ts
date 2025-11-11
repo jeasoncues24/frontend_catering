@@ -1,3 +1,4 @@
+import { User } from "@/interfaces/user.interface";
 import { fetchWithAuth } from "@/lib/fetchWithAuth";
 import cookies from "js-cookie";
 
@@ -38,7 +39,6 @@ export const getUsers = async (companyId: string, establishmentId?: string) => {
 
 export const getColaboradoresByService = async (serviceId: string) => {
   const endpoint = getEndpoint();
-  const token = getToken();
 
   const url = new URL(`${endpoint}/services/list-colaboradores/${serviceId}`);
 
@@ -58,7 +58,6 @@ export const getColaboradoresByService = async (serviceId: string) => {
 
 export const getColaboradorAgendaService = async (establishmentId: string, agendaId: string, serviceId: string) => {
   const endpoint = getEndpoint();
-  const token = getToken();
 
   // const url = new URL(`${endpoint}/logistics/list-colaborador-service/${agendaId}?serviceId=${serviceId}`);
   const url = new URL(`${endpoint}/logistics/event/list/available-colaboradores?agendaId=${agendaId}&serviceId=${serviceId}&establishmentId=${establishmentId}`);
@@ -108,7 +107,7 @@ export const getAvailableColaboradores = async (
   return await response.json();
 };
 
-export const createUser = async (data: any) => {
+export const createUser = async (data: User) => {
   const endpoint = getEndpoint();
   const token = getToken();
   const response = await fetchWithAuth(`${endpoint}/user`, {
@@ -123,7 +122,7 @@ export const createUser = async (data: any) => {
   return await response.json();
 };
 
-export const updateUser = async (id: string, data: any) => {
+export const updateUser = async (id: string, data: User) => {
   const endpoint = getEndpoint();
   const token = getToken();
   const response = await fetchWithAuth(`${endpoint}/user/${id}`, {

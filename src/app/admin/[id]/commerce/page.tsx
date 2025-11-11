@@ -6,8 +6,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
-import { Loader2, Store, Wifi, Key, MapPin, Bell } from "lucide-react"
-import { useParams, useSearchParams } from "next/navigation"
+import { Loader2, Store, Wifi, Key, Bell } from "lucide-react"
 import { customToast } from "@/components/ui/custom-toast"
 import { useInformationBranchId } from "@/hooks/use-branch"
 import cookies from "js-cookie"
@@ -34,10 +33,6 @@ interface BranchFormData {
 }
 
 export default function CommercePage() {
-    const params = useParams();
-    const companyId = params.id as string;
-    const searchParams = useSearchParams();
-    const branchIdFormUrl = searchParams?.get('branch');
     const [establishmentId, setEstablishmentId] = useState<string | undefined>(undefined);
     const { selectedBranch } = useBranchStore();
 

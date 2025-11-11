@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
@@ -17,8 +17,6 @@ import { Skeleton } from "@/components/ui/skeleton"
 
 import { customToast } from "@/components/ui/custom-toast"
 import { Empty } from "@/components/icons/Empty"
-import { useProviders } from "@/hooks/use-providers"
-import { createProvider } from "@/services/providers/providerService"
 import { CreatePackageEventModal } from "./PackageEventModal"
 import { useActiveTypeEvent } from "@/hooks/use-type-events"
 import { useLocalesActives } from "@/hooks/use-local-event"
@@ -30,7 +28,7 @@ import { useRouter } from "next/navigation"
 
 export default function ListPackageEvents({ companyId, establishmentId }: { companyId: string, establishmentId?: string }) {
   const [refreshKey, setRefreshKey] = useState(0)
-  const { activeEvents, isLoading, error } = useActiveTypeEvent(establishmentId, refreshKey)
+  const { activeEvents, isLoading } = useActiveTypeEvent(establishmentId, refreshKey)
   const { packages } = usePackage(establishmentId || "", refreshKey)
   const { activesLocales } = useLocalesActives(establishmentId, refreshKey)
   const [searchTerm, setSearchTerm] = useState("")

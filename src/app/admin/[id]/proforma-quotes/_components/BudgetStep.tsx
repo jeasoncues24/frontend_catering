@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { BUDGET_RANGES } from "@/types/quote"
-import { Calculator, Users, DollarSign, Info } from "lucide-react"
+import { Calculator,  Info } from "lucide-react"
 
 interface BudgetStepProps {
   budgetPerPerson: number

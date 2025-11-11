@@ -134,8 +134,7 @@ interface InventoryMenuFromAPI {
     category?: string | null;
   };
 }
-
-interface AgendaDataFromBackend {
+export interface AgendaDataFromBackend {
   id: string;
   sale_id: string;
   event_date: string;
@@ -651,9 +650,6 @@ const EventOperation = ({
                   <CardTitle className="text-2xl">EVENTO {display.title}</CardTitle>
                   <CardDescription className="mt-1">
                     Cliente: {display.client} • {display.phone || "Sin teléfono"}
-                    <Button className="mx-4 border border-black hover:bg-black hover:text-white" variant="outline" >
-                      Lista invitados
-                    </Button>
                   </CardDescription>
                 </div>
                 <div className="grid grid-cols-3 gap-3">

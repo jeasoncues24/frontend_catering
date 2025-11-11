@@ -19,9 +19,6 @@ import {
 } from "@/components/ui/dialog"
 import { useProformaPackage } from "@/hooks/use-package"
 import {
-  Users,
-  DollarSign,
-  Sparkles,
   Trash2,
   Plus,
   ShoppingBag,

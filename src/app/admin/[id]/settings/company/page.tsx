@@ -9,7 +9,6 @@ import { Switch } from "@/components/ui/switch"
 import {
     FolderOpen,
     Calendar,
-    Plus,
     Upload,
     Trash2,
     Key,
@@ -42,7 +41,6 @@ export default function CompanyPage() {
     const [logoPreview, setLogoPreview] = useState<string | null>(null)
 
     const [activeTab, setActiveTab] = useState("Empresa")
-    const [isDarkMode, setIsDarkMode] = useState(false)
 
     const [formData, setFormData] = useState<Company>({
         identification: "",
@@ -200,10 +198,10 @@ export default function CompanyPage() {
                                                         alt="Logo preview"
                                                         fill
                                                         className="object-contain"
-                                                        onError={(e) => {
-                                                            console.error('Error loading image:', e);
-                                                            console.log('Image path:', `${process.env.NEXT_PUBLIC_ROUTE_UPLOADS_DEV}${currentLogoPath}`);
-                                                        }}
+                                                        // onError={(e) => {
+                                                        //     console.error('Error loading image:', e);
+                                                        //     console.log('Image path:', `${process.env.NEXT_PUBLIC_ROUTE_UPLOADS_DEV}${currentLogoPath}`);
+                                                        // }}
                                                     />
                                                 </div>
                                                 <div className="flex justify-center space-x-4">

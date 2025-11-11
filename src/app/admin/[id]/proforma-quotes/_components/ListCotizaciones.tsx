@@ -2,13 +2,10 @@
 
 import { Button } from "@/components/ui/button";
 import { CirclePlus, Download, Search } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 
-export default function ListCotizaciones({ companyId, establishmentId }: { companyId: string, establishmentId?: string }) {
-    const [refreshKey, setRefreshKey] = useState(0)
-    const router = useRouter()
+export default function ListCotizaciones() {
     const [searchTerm, setSearchTerm] = useState("")
 
     return (

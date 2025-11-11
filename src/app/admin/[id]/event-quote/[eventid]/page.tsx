@@ -1,50 +1,63 @@
-"use client";
+"use client"
 
-import { useEffect, useState } from "react";
-import { useParams, useSearchParams } from "next/navigation";
-import { Loader2 } from "lucide-react";
-import { getEventInventory } from "@/services/logistic/logisticsService";
-import EventOperation from "@/components/operation/EventOperation";
-import { useBranchStore } from "@/store/branchStore";
-import cookies from "js-cookie";
+import { useEffect, useState } from "react"
+import { useParams } from "next/navigation"
+import { Loader2 } from "lucide-react"
+import { getEventInventory } from "@/services/logistic/logisticsService"
+import EventOperation, { AgendaDataFromBackend } from "@/components/operation/EventOperation"
+import { useBranchStore } from "@/store/branchStore"
+import cookies from "js-cookie"
+
+type AgendaDisplay = {
+  title: string
+  date: string
+  time: string
+  location: string
+  guests: number
+  status: "confirmed" | "pending"
+  client: string
+  phone: string
+}
+
+type AgendaData = {
+  raw: AgendaDataFromBackend
+  display: AgendaDisplay
+}
 
 export default function EventOperationPage() {
-  const params = useParams();
-  const companyId = params.id as string;
-  const eventId = params.eventid as string;
+  const params = useParams()
+  const companyId = params.id as string
+  const eventId = params.eventid as string
 
-  const [agendaData, setAgendaData] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [agendaData, setAgendaData] = useState<AgendaData | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
-  const searchParams = useSearchParams();
-  const branchIdFormUrl = searchParams?.get('branch');
-  const [establishmentId, setEstablishmentId] = useState<string | undefined>(undefined);
-  const { selectedBranch } = useBranchStore();
+  const [establishmentId, setEstablishmentId] = useState<string | undefined>(undefined)
+  const { selectedBranch } = useBranchStore()
 
   useEffect(() => {
-      const user = cookies.get('user');
-      if ( user ) {
-          if ( selectedBranch ) {
-              setEstablishmentId(selectedBranch)
-          }
-      }
-  }, [selectedBranch]);
+    const user = cookies.get("user")
+    if (user && selectedBranch) {
+      setEstablishmentId(selectedBranch)
+    }
+  }, [selectedBranch])
 
   useEffect(() => {
     const loadEventData = async () => {
       try {
-        setLoading(true);
+        setLoading(true)
+        setError(null)
 
-        const result = await getEventInventory(eventId);
-        const event = Array.isArray(result) ? result[0] : result;
+        const result = await getEventInventory(eventId)
+        const event: AgendaDataFromBackend | undefined = Array.isArray(result) ? result[0] : result
 
         if (!event) {
-          setError("No se encontró el evento");
-          return;
+          setError("No se encontró el evento")
+          return
         }
 
-        const displayData = {
+        const display: AgendaDisplay = {
           title: event.event_type || "Sin título",
           date: event.event_date || "Sin fecha",
           time: `${event.event_time_start || ""}${
@@ -52,7 +65,7 @@ export default function EventOperationPage() {
           }`,
           location:
             event.sale?.cotizacion?.local_event ||
-            event.localEvent?.name ||
+            event.location ||
             "Sin ubicación",
           guests:
             event.guests_count ||
@@ -61,18 +74,24 @@ export default function EventOperationPage() {
           status: event.status === 1 ? "confirmed" : "pending",
           client: event.sale?.client?.name || "N/A",
           phone: event.sale?.client?.phone || "N/A",
-        };
+        }
 
-        setAgendaData({ raw: event, display: displayData });
-      } catch (err: any) {
-        setError(err.message || "Error al cargar el evento");
+        setAgendaData({ raw: event, display })
+      } catch (err: unknown) {
+        const message =
+          err instanceof Error
+            ? err.message
+            : "Error al cargar el evento"
+        setError(message)
       } finally {
-        setLoading(false);
+        setLoading(false)
       }
-    };
+    }
 
-    if (eventId) loadEventData();
-  }, [eventId]);
+    if (eventId) {
+      void loadEventData()
+    }
+  }, [eventId])
 
   if (loading) {
     return (
@@ -84,7 +103,7 @@ export default function EventOperationPage() {
           </p>
         </div>
       </div>
-    );
+    )
   }
 
   if (error || !agendaData) {
@@ -94,7 +113,7 @@ export default function EventOperationPage() {
           {error || "No se pudo cargar el evento"}
         </p>
       </div>
-    );
+    )
   }
 
   return (
@@ -105,5 +124,5 @@ export default function EventOperationPage() {
       companyId={companyId}
       establishmentId={establishmentId!}
     />
-  );
+  )
 }
