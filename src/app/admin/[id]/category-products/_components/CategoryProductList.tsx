@@ -12,7 +12,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { createCategoryService, deleteCategoryService, updateCategoryService } from "@/services/category-services/categoryServices";
 import { useCategoryProducts } from "@/hooks/use-category-products";
 import { CreateCategoryProductModal, DeleteCategoryModal, EditCategoryModal } from "./CategoryProductModal";
-import { createCategoryProduct } from "@/services/category-products/categoryProducts";
+import { createCategoryProduct, deleteCategoryProduct, updateCategoryProduct } from "@/services/category-products/categoryProducts";
 
 export default function CategoryProductList({ companyId, establishmentId }: { companyId: string, establishmentId?: string }) {
     const [refreshKey, setRefreshKey] = useState(0);
@@ -42,7 +42,7 @@ export default function CategoryProductList({ companyId, establishmentId }: { co
 
     const handleEditCategory = async (data: any) => {
         try {
-            await updateCategoryService(selectedCategory.id, data)
+            await updateCategoryProduct(selectedCategory.id, data)
             customToast.success({ title: "Categoria actualizada", description: "La categoria fue actualizado correctamente." })
             setRefreshKey(k => k + 1)
         } catch (err: any) {
@@ -52,7 +52,7 @@ export default function CategoryProductList({ companyId, establishmentId }: { co
 
     const handleDeleteCategory = async (category: any) => {
         try {
-            await deleteCategoryService(category.id)
+            await deleteCategoryProduct(category.id)
             customToast.success({ title: "Categoria eliminada", description: "La categoria fue eliminada correctamente." })
             setRefreshKey(k => k + 1)
         } catch (err: any) {

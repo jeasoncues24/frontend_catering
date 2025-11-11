@@ -82,10 +82,18 @@ export default function NewQuotePage() {
   }, [selectedBranch]);
 
   const handleSubmit = async () => {
-      console.log("📦 FormData final antes de enviar:", formData)
+   
     setIsSubmitting(true)
 
     try {
+      const initialBudgetTotal = formData.budgetPerPerson * formData.numberOfGuests
+
+      const finalTotal =
+        formData.packageData?.calculatedTotal ?? initialBudgetTotal
+
+      const packageBaseTotal = formData.packageData?.baseTotal ?? null
+
+
       const quoteData = {
         clientName: formData.clientName,
         clientEmail: formData.clientEmail,
@@ -93,7 +101,13 @@ export default function NewQuotePage() {
         eventType: formData.eventType,
         budgetPerPerson: formData.budgetPerPerson,
         numberOfGuests: formData.numberOfGuests,
-        totalEstimate: formData.budgetPerPerson * formData.numberOfGuests,
+        // totalEstimate: formData.budgetPerPerson * formData.numberOfGuests,
+        // 👇 Este es el que cuenta comercialmente
+        totalEstimate: finalTotal,
+
+        // 👇 Extras útiles (opcional, pero muy buenos para informes / UX)
+        initialBudgetTotal,   // 100 x 100 = 10,000 (referencia)
+        packageBaseTotal, 
         packageId: formData.selectedPackageId,
         packageData: formData.packageData,
         customizations: formData.customizations,
@@ -106,11 +120,14 @@ export default function NewQuotePage() {
         eventTimeOfDay: formData.eventTimeOfDay,
       }
 
-
       const response = await createQuote(quoteData)
+      console.log(response)
 
-      customToast.success({ title: "Cotización creada", description: "La cotización fue creada correctamente." })
-      router.push(`/admin/${companyId}/proforma-quotes`)
+      if ( response.status ) {
+        customToast.success({ title: "Cotización creada", description: "La cotización fue creada correctamente." })
+        router.push(`/admin/${companyId}/proforma-quotes`)
+      }
+     
     } catch (error: any) {
       customToast.error({ title: "Ocurrio un error", description: "Ocurrio un error al crear la cotizacion, vuelve a intentarlo." })
     } finally {

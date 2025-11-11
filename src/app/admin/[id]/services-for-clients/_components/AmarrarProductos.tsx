@@ -4,65 +4,118 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Checkbox } from "@/components/ui/checkbox"
-import { getProducts } from "@/services/products/productService"
+// Importamos getLinkedProductsByService y el nuevo servicio de desvinculación
+import { getProducts, getLinkedProductsByService, deleteProductServiceLink } from "@/services/products/productService"
 import { useEffect, useState, useMemo } from "react"
-import { X, Search } from "lucide-react"
+import { Search } from "lucide-react"
+import { customToast } from "@/components/ui/custom-toast"
 
 interface Props {
   open: boolean
   onClose: () => void
-  onCreate: (data: any) => Promise<void>
-  service: any
+  // Función para crear/vincular el producto
+  onCreate: (data: { productId: string, serviceId: string, status: number }) => Promise<void>
+  service: { id: string, name: string } | any // Aseguramos que 'service' tenga al menos id y name
   establishmentId: string
 }
 
 export default function AmarrarProductsModal({ open, onClose, onCreate, service, establishmentId }: Props) {
   const [selectedProducts, setSelectedProducts] = useState<string[]>([])
+  const [initialLinkedIds, setInitialLinkedIds] = useState<string[]>([]) 
   const [searchQuery, setSearchQuery] = useState("")
   const [loading, setLoading] = useState(false)
   const [products, setProducts] = useState<any[]>([])
   const [submitting, setSubmitting] = useState(false)
 
-  useEffect(() => {
-    if (open && establishmentId) {
+  // 1. Efecto para Cargar TODOS los productos y los VINCULADOS
+ useEffect(() => {
+    if (open && establishmentId && service?.id) {
       setLoading(true)
-      getProducts(establishmentId)
-        .then((res) => setProducts(res.data || res))
-        .catch(() => setProducts([]))
+      
+      const fetchProducts = getProducts(establishmentId)
+        .then((res) => res.data || res)
+        .catch(() => [])
+
+      // Llama al nuevo servicio para obtener IDs vinculados
+      const fetchLinked = getLinkedProductsByService(service.id)
+        .then((res: any) => { // El tipo 'res' ahora es 'any' (el objeto entero)
+            // Primero accedemos a res.data, y luego mapeamos ese array.
+            const linkedArray = res.data || [];
+            return linkedArray.map((link: any) => link.productId || link.id) 
+        })
+        .catch(() => [])
+      
+      Promise.all([fetchProducts, fetchLinked])
+        .then(([allProds, linkedIds]) => {
+          setProducts(allProds)
+          setInitialLinkedIds(linkedIds) 
+          setSelectedProducts(linkedIds) 
+        })
         .finally(() => setLoading(false))
     }
-  }, [open, establishmentId])
+}, [open, establishmentId, service?.id])
 
+  console.log(initialLinkedIds)
+
+  // 2. Efecto para Resetear estados al cerrar el modal
   useEffect(() => {
     if (!open) {
       setSelectedProducts([])
+      setInitialLinkedIds([])
       setSearchQuery("")
     }
   }, [open])
 
+  // 3. Filtro de productos por búsqueda
   const filteredProducts = useMemo(() => {
     return products.filter((product) => product.name?.toLowerCase().includes(searchQuery.toLowerCase()))
   }, [products, searchQuery])
 
+  // 4. Alternar selección
   const handleProductToggle = (productId: string) => {
     setSelectedProducts((prev) =>
       prev.includes(productId) ? prev.filter((id) => id !== productId) : [...prev, productId],
     )
   }
 
+  // 5. Lógica de Guardado (Creación y Desvinculación)
   const handleSubmit = async () => {
-    if (selectedProducts.length === 0) return
-
     setSubmitting(true)
     try {
-      for (const productId of selectedProducts) {
-        await onCreate({
+      const initialSet = new Set(initialLinkedIds)
+      
+      // 1. Productos a VINCULAR (Crear): Están seleccionados AHORA, pero NO estaban ANTES.
+      const toCreate = selectedProducts.filter(id => !initialSet.has(id))
+
+      // 2. Productos a DESVINCULAR (Eliminar): Estaban ANTES, pero NO están seleccionados AHORA.
+      const toDelete = initialLinkedIds.filter(id => !selectedProducts.includes(id))
+      
+      // Crear promesas para Vincular
+      const createPromises = toCreate.map(productId => 
+        onCreate({
           productId,
           serviceId: service.id,
           status: 1,
         })
-      }
+      )
+
+      // Crear promesas para Desvincular
+      // Usamos el nuevo servicio, asumiendo que tu backend puede borrar el vínculo 
+      // con el productId y serviceId.
+      const deletePromises = toDelete.map(productId => 
+          deleteProductServiceLink(productId, service.id)
+      )
+
+      await Promise.all([...createPromises, ...deletePromises])
+      
       onClose()
+    } catch (error) {
+      console.error("Error al guardar vínculos:", error)
+      customToast.error({
+        title: "Error",
+        description: "Ocurrio un error, vuelve a intentarlo"
+      })
+      // Puedes añadir un toast o notificación aquí
     } finally {
       setSubmitting(false)
     }
@@ -109,7 +162,8 @@ export default function AmarrarProductsModal({ open, onClose, onCreate, service,
                       {product.name}
                     </label>
                     {product.price && (
-                      <span className="text-sm text-muted-foreground">S/ {product.price.toFixed(2)}</span>
+                      // Asegúrate de que product.price sea un número o lo conviertes, si no, usa una cadena simple.
+                      <span className="text-sm text-muted-foreground">S/ {typeof product.price === 'number' ? product.price.toFixed(2) : product.price}</span>
                     )}
                   </div>
                 ))}
@@ -121,7 +175,8 @@ export default function AmarrarProductsModal({ open, onClose, onCreate, service,
             <Button variant="outline" onClick={onClose} disabled={submitting}>
               Cancelar
             </Button>
-            <Button onClick={handleSubmit} disabled={selectedProducts.length === 0 || submitting}>
+            <Button onClick={handleSubmit} disabled={submitting}> 
+              {/* Deshabilitamos solo con submitting, ya que la lógica de CREATE/DELETE maneja 0 seleccionados */}
               {submitting ? "Guardando..." : "Guardar"}
             </Button>
           </div>

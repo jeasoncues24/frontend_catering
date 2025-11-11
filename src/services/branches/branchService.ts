@@ -52,13 +52,7 @@ export const getBranchForCompany = async (companyId: string) => {
 
 export const updateBranch = async (
   branchId: string,
-  branchData:
-    | FormData
-    | {
-        name: string
-        ubication: string
-        banner_path: string | null
-      },
+  branchData: any
 ) => {
   try {
     const endpoint =

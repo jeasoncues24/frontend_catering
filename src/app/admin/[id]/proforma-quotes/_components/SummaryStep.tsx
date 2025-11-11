@@ -67,7 +67,9 @@ export function SummaryStep({ formData, onUpdate, onSubmit, onBack, isSubmitting
 
   const menuItemsCount = menuItems.length
   const totalEstimateSimple = formData.budgetPerPerson * formData.numberOfGuests
-  const finalCalculatedTotal = formData.packageData?.calculatedTotal || totalEstimateSimple
+  // Si hay paquete personalizado, manda ese.
+  // Si no, usa el estimado simple (presupuesto x invitados).
+  const finalCalculatedTotal = formData.packageData?.calculatedTotal ?? totalEstimateSimple
 
   const packageItems: PackageItem[] = useMemo(() => {
     const products = (formData.packageData?.editedProducts || []).map((p: any) => ({
@@ -160,6 +162,11 @@ export function SummaryStep({ formData, onUpdate, onSubmit, onBack, isSubmitting
               <p className="text-sm text-muted-foreground">
                 (Presupuesto por persona: {formatCurrency(formData.budgetPerPerson)})
               </p>
+              {formData.packageData?.baseTotal && (
+                <p className="text-xs text-muted-foreground">
+                  Total base del paquete: {formatCurrency(formData.packageData.baseTotal)}
+                </p>
+              )}
             </div>
           </div>
         </CardContent>

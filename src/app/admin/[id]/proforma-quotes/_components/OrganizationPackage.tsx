@@ -182,10 +182,15 @@ export function OrganizationPackageStep({
   const servicesTotal = services.reduce((sum, item) => sum + item.price * item.quantity, 0)
   const productsTotal = products.reduce((sum, item) => sum + item.price * item.quantity, 0)
   const giftsTotal = gifts.reduce((sum, item) => sum + item.price * item.quantity, 0)
-  const grandTotal = servicesTotal + productsTotal 
+
+  const baseTotal =  budgetPerPerson * numberOfGuests
+  const grandTotal = servicesTotal + productsTotal
+  // const grandTotal = servicesTotal + productsTotal 
 
   const { services: servicesActives } = useActiveServices(establishmentId);
   const { products: productsSer } = useProducts('leon', establishmentId, 0);
+
+  
 
   const productsActives = productsSer.filter((product: any) => product.status === 1 && product.category.name !== 'Comida');
 
@@ -945,6 +950,7 @@ export function OrganizationPackageStep({
                 editedServices: services,
                 editedProducts: products,
                 editedGifts: gifts,
+                baseTotal: baseTotal,
                 calculatedTotal: grandTotal,
               },
               eventDate,

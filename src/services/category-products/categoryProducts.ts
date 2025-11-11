@@ -62,3 +62,36 @@ export const listCategoriesProductsActives = async (establishment_id: string) =>
     if (!response.ok) throw new Error(await response.text());
     return await response.json();
 }
+
+
+
+export const updateCategoryProduct = async (id: string, data: any) => {
+    const endpoint = getEndpoint();
+    const token = getToken();
+    const response = await fetchWithAuth(`${endpoint}/category-products/${id}`, {
+        method: "PUT",
+        headers: {
+            "Authorization": `Bearer ${token}`,
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(data)
+    });
+    if (!response.ok) throw new Error(await response.text());
+    return await response.json();
+}
+
+
+export const deleteCategoryProduct = async (id: string) => {
+    const endpoint = getEndpoint();
+    const token = getToken();
+    const response = await fetchWithAuth(`${endpoint}/category-products/${id}`, {
+        method: "DELETE",
+        headers: {
+            "Authorization": `Bearer ${token}`,
+            "Content-Type": "application/json"
+        }
+    });
+
+    if (!response.ok) throw new Error(await response.text());
+    return await response.json();
+}

@@ -13,12 +13,20 @@ export const useBranches = (companyId: string, refreshKey?: number) => {
         getBranchForCompany(companyId)
             .then((data) => {
                 if (data && data.branchCompany && Array.isArray(data.branchCompany)) {
-                    const mappedBranches = data.branchCompany.map((branch: any) => ({
+                    const mappedBranches = data.branchCompany.map((branch: Branch) => ({
                         id: branch.id,
                         name: branch.name,
-                        address: branch.ubication,
-                        phone: branch.phone || '',
-                        email: branch.email || '',
+                        // address: branch.ubication,
+                        // phone: branch.phone || '',
+                        // email: branch.email || '',
+                        city: branch.city || 0,
+                        province: branch.province || 0, 
+                        district: branch.district || 0,
+                        token: branch.token || '',
+                        correlativo_factura: branch.correlativo_factura || 0,
+                        correlativo_boleta: branch.correlativo_boleta || 0, 
+                        serie_factura: branch.serie_factura || '', 
+                        serie_boleta: branch.serie_boleta || '',
                         company_id: branch.company_id || '',
                         created_at: branch.created_at || '',
                         updated_at: branch.updated_at || '',

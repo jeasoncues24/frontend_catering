@@ -126,7 +126,6 @@ export default function ElectronicVoucherPage() {
     getVoucherNumber(voucher).toLowerCase().includes(searchTerm.toLowerCase())
   )
 
-  console.log(filteredVouchers)
 
   const renderStatusBadge = (voucher: any) => {
     const status = getSunatStatus(voucher)
@@ -266,26 +265,26 @@ export default function ElectronicVoucherPage() {
           <div className="overflow-hidden bg-white">
             <Table>
               <TableHeader>
-                <TableRow className="border-b bg-muted/40">
-                  <TableHead className="text-xs font-medium text-muted-foreground">
+                <TableRow>
+                  <TableHead className="font-medium text-muted-foreground">
                     Comprobante
                   </TableHead>
-                  <TableHead className="text-xs font-medium text-muted-foreground">
+                  <TableHead className="font-medium text-muted-foreground">
                     Cliente
                   </TableHead>
-                  <TableHead className="text-xs font-medium text-muted-foreground">
+                  <TableHead className="font-medium text-muted-foreground">
                     Tipo
                   </TableHead>
-                  <TableHead className="text-xs font-medium text-muted-foreground">
+                  <TableHead className="font-medium text-muted-foreground">
                     Fecha emisión
                   </TableHead>
-                  <TableHead className="text-xs font-medium text-muted-foreground">
+                  <TableHead className="font-medium text-muted-foreground">
                     Total
                   </TableHead>
-                  <TableHead className="text-xs font-medium text-muted-foreground">
+                  <TableHead className="font-medium text-muted-foreground">
                     Estado SUNAT
                   </TableHead>
-                  <TableHead className="text-xs font-medium text-muted-foreground text-right">
+                  <TableHead className="font-medium text-muted-foreground text-right">
                     Archivos
                   </TableHead>
                 </TableRow>

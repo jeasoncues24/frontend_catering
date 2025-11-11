@@ -12,13 +12,13 @@ import { customToast } from "@/components/ui/custom-toast"
 import { useInformationBranchId } from "@/hooks/use-branch"
 import cookies from "js-cookie"
 import { useBranchStore } from "@/store/branchStore"
+import { updateBranch } from "@/services/branches/branchService"
 
 interface BranchFormData {
     name: string
     city: number
     province: number
     district: number
-    address: string
     token: string
     opening_establishment: number
     isActive_payment: number
@@ -27,6 +27,10 @@ interface BranchFormData {
     isOnline: number
     isService_house: number
     status: number
+    serie_boleta: string 
+    serie_factura: string 
+    correlativo_factura: number 
+    correlativo_boleta: number
 }
 
 export default function CommercePage() {
@@ -54,7 +58,6 @@ export default function CommercePage() {
         city: 1,
         province: 1,
         district: 1,
-        address: "",
         token: "",
         opening_establishment: 1,
         isActive_payment: 0,
@@ -62,22 +65,23 @@ export default function CommercePage() {
         isService_house: 0,
         isNotificacionesAgenda: 1,
         isNotificacionesPagos: 1,
-        status: 1
+        status: 1,
+        serie_boleta: "",
+        serie_factura: "",
+        correlativo_factura: 0, 
+        correlativo_boleta: 0
     })
 
     useEffect(() => {
-        console.log('Branches data received:', branches);
         
         if (branches) {
             const data = branches;
-            console.log('Setting form data with:', data);
             
             setFormData({
                 name: data.name || "",
                 city: data.city || 1,
                 province: data.province || 1,
                 district: data.district || 1,
-                address: data.address || "",
                 token: data.token || "",
                 opening_establishment: data.opening_establishment ?? 1,
                 isActive_payment: data.isActive_payment ?? 0,
@@ -85,7 +89,11 @@ export default function CommercePage() {
                 isService_house: data.isService_house ?? 0,
                 isNotificacionesAgenda: data.isNotificacionesAgenda ?? 1,
                 isNotificacionesPagos: data.isNotificacionesPagos ?? 1,
-                status: data.status ?? 1
+                status: data.status ?? 1,
+                serie_boleta: data.serie_boleta || "",
+                serie_factura: data.serie_factura || "",
+                correlativo_factura: data.correlativo_factura ?? 0, 
+                correlativo_boleta: data.correlativo_boleta ?? 0
             })
         }
     }, [branches])
@@ -101,9 +109,8 @@ export default function CommercePage() {
         try {
             setIsUpdating(true)
             
-            console.log('Datos a actualizar:', formData);
             // Aquí iría tu lógica de actualización
-            // await updateBranch(establishmentId, formData)
+            await updateBranch(establishmentId!, formData)
             
             customToast.success({
                 title: "Sucursal actualizada",
@@ -268,6 +275,61 @@ export default function CommercePage() {
                                                 <p className="text-xs text-gray-500 mt-1">
                                                     Token proporcionado por tu proveedor de facturación electrónica
                                                 </p>
+                                            </div>
+                                        </div>
+
+                                        <div className="flex justify-center">
+                                            <div className="flex-1 grid sm:grid-cols-2 gap-2">
+                                                <div className="space-y-2 mt-4">
+                                                        <Label htmlFor="serie_factura" className="text-sm font-medium text-gray-700">
+                                                            Serie Factura
+                                                        </Label>
+                                                        <Input
+                                                            id="serie_factura"
+                                                            value={formData.serie_factura}
+                                                            onChange={(e) => handleInputChange("serie_factura", e.target.value)}
+                                                            className="mt-1"
+                                                            type="text"
+                                                        />
+                                                </div>
+                                                
+                                                <div className="space-y-2 mt-4">
+                                                        <Label htmlFor="correlativo_factura" className="text-sm font-medium text-gray-700">
+                                                            Correlativo Factura
+                                                        </Label>
+                                                        <Input
+                                                            id="correlativo_factura"
+                                                            value={formData.correlativo_factura}
+                                                            onChange={(e) => handleInputChange("correlativo_factura", e.target.value)}
+                                                            className="mt-1"
+                                                            type="text"
+                                                        />
+                                                </div>
+
+                                                <div className="space-y-2 mt-2">
+                                                        <Label htmlFor="serie_boleta" className="text-sm font-medium text-gray-700">
+                                                            Serie Boleta
+                                                        </Label>
+                                                        <Input
+                                                            id="serie_boleta"
+                                                            value={formData.serie_boleta}
+                                                            onChange={(e) => handleInputChange("serie_boleta", e.target.value)}
+                                                            className="mt-1"
+                                                            type="text"
+                                                        />
+                                                </div>
+                                                <div className="space-y-2 mt-2">
+                                                        <Label htmlFor="correlativo_boleta" className="text-sm font-medium text-gray-700">
+                                                            Correlativo Boleta
+                                                        </Label>
+                                                        <Input
+                                                            id="correlativo_boleta"
+                                                            value={formData.correlativo_boleta}
+                                                            onChange={(e) => handleInputChange("correlativo_boleta", e.target.value)}
+                                                            className="mt-1"
+                                                            type="text"
+                                                        />
+                                                </div>
                                             </div>
                                         </div>
                                     </div>

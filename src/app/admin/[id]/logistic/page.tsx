@@ -121,10 +121,9 @@ export default function LogisticPage() {
     let date: Date
     
     if (typeof isoDate === 'string') {
-      // Si viene como "2025-11-01T00:00:00.000Z", extraer solo la fecha
-      const dateOnly = isoDate.split('T')[0] // "2025-11-01"
+      const dateOnly = isoDate.split('T')[0] 
       const [y, m, d] = dateOnly.split('-').map(Number)
-      date = new Date(y, m - 1, d) // Crear fecha local
+      date = new Date(y, m - 1, d)
     } else {
       date = isoDate
     }
@@ -229,7 +228,7 @@ export default function LogisticPage() {
         </div>
 
         {/* Tabla */}
-        <Card>
+        <div>
           <div className="overflow-x-auto">
             {loading ? (
               <div className="flex items-center justify-center py-12">
@@ -348,7 +347,7 @@ export default function LogisticPage() {
               Actualizar
             </Button>
           </div>
-        </Card>
+        </div>
       </div>
     </div>
   )
